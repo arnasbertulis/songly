@@ -7,6 +7,7 @@ const songs: Song[] = DIFFICULTIES.map((difficulty, index) => ({
   title: `Song ${index + 1}`,
   artist: `Artist ${index + 1}`,
   artistId: index + 1,
+  country: 'us',
   difficulty,
 }))
 

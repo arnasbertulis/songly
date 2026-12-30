@@ -22,3 +22,10 @@ npm run dev
 | `npm run typecheck` | Check the types            |
 | `npm run format`    | Format the code            |
 | `npm run build`     | Build the site into `dist` |
+
+## Songs
+
+The song lists live in `src/songs`. They store titles, artists and Apple IDs, but no audio.
+
+- Lithuanian songs come from `scripts/catalogue/lithuanian.txt`. Edit it, then run `npm run songs:lithuanian`.
+- Global songs come from streaming charts. Run `npm run songs:global` to refresh them, which takes a few hours.
