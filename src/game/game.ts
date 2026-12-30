@@ -1,4 +1,9 @@
-import { FIRST_UNLOCK_SECONDS, PREVIEW_SECONDS, pointsForCorrectGuess } from './scoring'
+import {
+  FIRST_UNLOCK_SECONDS,
+  PREVIEW_SECONDS,
+  pointsForCorrectGuess,
+  roundToTenth,
+} from './scoring'
 import type { Song } from './song'
 
 export type RoundOutcome = 'playing' | 'guessed' | 'skipped'
@@ -122,8 +127,4 @@ function updateCurrentRound(game: Game, changes: Partial<Round>): Game {
       index === game.roundIndex ? { ...round, ...changes } : round,
     ),
   }
-}
-
-function roundToTenth(seconds: number): number {
-  return Math.round(seconds * 10) / 10
 }
