@@ -1,3 +1,5 @@
+import { normalise } from '../../src/songs/normalise.ts'
+
 export type ChartSong = {
   artist: string
   title: string
@@ -16,16 +18,6 @@ const ALTERNATE_VERSION =
 const FEATURED_ARTISTS = /[([](w\/|with |feat\.?|ft\.?|from )[^)\]]*[)\]]/gi
 const SUBTITLE = /\s*([([][^)\]]*[)\]]| - .*$)/g
 const REMASTER = /\s*([([][^)\]]*remaster[^)\]]*[)\]]|- [^-]*remaster.*$)/gi
-
-export function normalise(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f'’‘`]/g, '')
-    .replace(/&/g, ' and ')
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .trim()
-}
 
 export function removeRemasterLabel(title: string): string {
   return title.replace(REMASTER, '').trim()

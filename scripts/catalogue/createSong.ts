@@ -1,5 +1,6 @@
 import type { Country, Difficulty, Song } from '../../src/game/song.ts'
-import { normalise, removeRemasterLabel, type AppleSong, type ChartSong } from './matching.ts'
+import { normalise } from '../../src/songs/normalise.ts'
+import { removeRemasterLabel, type AppleSong, type ChartSong } from './matching.ts'
 
 export function createSong(match: AppleSong, country: Country, difficulty: Difficulty): Song {
   return {
