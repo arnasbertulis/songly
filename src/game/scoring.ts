@@ -5,6 +5,10 @@ export const FULL_PREVIEW_POINTS = 3_000
 export const WRONG_GUESS_PENALTY = 500
 export const MIN_CORRECT_POINTS = 500
 
+export function roundToTenth(seconds: number): number {
+  return Math.round(seconds * 10) / 10
+}
+
 function pointsForUnlockedTime(unlockedSeconds: number): number {
   const seconds = Math.min(Math.max(unlockedSeconds, FIRST_UNLOCK_SECONDS), PREVIEW_SECONDS)
   const progress =
