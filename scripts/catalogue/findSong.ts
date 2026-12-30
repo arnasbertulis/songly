@@ -1,6 +1,7 @@
 import type { Country } from '../../src/game/song.ts'
+import { normalise } from '../../src/songs/normalise.ts'
 import { fetchTopSongs, searchByArtist, searchByTitle } from './apple.ts'
-import { findMatch, normalise, type AppleSong, type ChartSong } from './matching.ts'
+import { findMatch, type AppleSong, type ChartSong } from './matching.ts'
 
 export async function findSong(song: ChartSong, country: Country): Promise<AppleSong | undefined> {
   const songsByArtist = await searchByArtist(song.artist, country)
