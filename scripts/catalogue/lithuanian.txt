@@ -1,0 +1,462 @@
+easy | Foje | Laužo šviesa
+easy | Foje | Geltoni krantai
+easy | Foje | Kitoks pasaulis
+easy | Foje | Vaikystės stogas
+easy | Foje | Meilės nebus per daug
+easy | Foje | Paskutinis traukinys
+easy | Andrius Mamontovas | O, meile!
+easy | Andrius Mamontovas | Geltona. Žalia. Raudona.
+easy | Marijonas Mikutavičius | Trys milijonai
+easy | Marijonas Mikutavičius | Ši vasara
+easy | Marijonas Mikutavičius | Pasveikinkit vieni kitus
+easy | Marijonas Mikutavičius | Nebetyli sirgaliai
+easy | Stasys Povilaitis | Vėl švieski
+easy | Radži | Čigono meilė
+easy | Edmundas Kučinskas | Laimės žiburys
+easy | Aušrinė Gerikienė | Meilės laivas
+easy | Vytautas Kernagis | Mūsų dienos kaip šventė
+easy | Vytautas Kernagis | Kolorado vabalai
+easy | Vytautas Kernagis | Kai sirpsta vyšnios Suvalkijoj
+easy | Hiperbolė | Vandens ženklai
+easy | Hiperbolė | Laužai
+easy | Džordana Butkutė | Nebijok - Aš su tavim
+easy | Biplan | Kino filmai
+easy | Biplan | Labas rytas
+easy | Biplan | O mes prie jūros
+easy | SEL | Perlai
+easy | SEL | Nes aš tik vėjas
+easy | SEL | Parašyk man laišką iš Paryžiaus
+easy | SEL | Balti sparnai
+easy | SEL | Skrendu
+easy | 69 danguje | Velniškas greitis
+easy | 69 danguje | 16 metų
+easy | G&G Sindikatas | Laikas keistis
+easy | G&G Sindikatas | Tiems, kurie nieko nebijo
+easy | Šokoledas | Aš šalia
+easy | Jurga | Nebijok
+easy | LT United | We Are the Winners
+easy | Antis | Zombiai
+easy | Žilvinas Žvagulis | Faina faina
+easy | Jessica Shy | Apkabink
+easy | Jessica Shy | 1000 vėtrų
+easy | Jessica Shy | Šokam lėtai
+easy | Jessica Shy | Stadionai
+easy | Jessica Shy | Tarp geltonų rūtų
+easy | Jessica Shy | Dėl tavęs
+easy | Jessica Shy | Tyliai pakuždėk
+easy | Jessica Shy | Žvėris
+easy | Jessica Shy | Vis vien
+easy | Jessica Shy | Žvaigždės
+easy | Free Finga | Vienas
+easy | Free Finga | Beržas
+easy | Justinas Jarutis | Rugpjūtis
+easy | Solo Ansamblis | Meilės mašina
+easy | Vaidas Baumila | Kunigunda
+easy | Vaidas Baumila | Myliu
+easy | Rokas Yan | Melodramos
+easy | THE ROOP | On Fire
+easy | THE ROOP | Discoteque
+easy | Monika LIU | Sentimentai
+easy | Silvester Belt | Luktelk
+easy | Katarsis | Tavo akys
+easy | Lilas ir Innomine | Karina
+easy | Jovani | Iš lėto leidžiasi saulė
+easy | Adomas Vyšniauskas | Jeigu žinai ko tu nori
+easy | Donatas Montvydas | Love Is Blind
+normal | Foje | Mėlyni plaukai
+normal | Foje | Krantas
+normal | Foje | Žvaigždės kartais krenta
+normal | Foje | Vandenyje
+normal | Andrius Mamontovas | Saulės miestas
+normal | Andrius Mamontovas | Išganymas
+normal | Andrius Mamontovas | Mėnulis danguje
+normal | Andrius Mamontovas | Šypsena
+normal | Marijonas Mikutavičius | Balintos sienos
+normal | Marijonas Mikutavičius | Ar mylit ją jūs
+normal | Marijonas Mikutavičius | Baigėme mokyklą
+normal | Stasys Povilaitis | Tik rytoj
+normal | Stasys Povilaitis | Palanga
+normal | Stasys Povilaitis | Pienė
+normal | Edmundas Kučinskas | Raudonom rožėm sninga
+normal | Edmundas Kučinskas | Sirtakis
+normal | Vytautas Kernagis | Baltas paukštis
+normal | Vytautas Kernagis | Santechnikas iš Ukmergės
+normal | Vytautas Kernagis | Išeinu
+normal | Hiperbolė | Kelio pradžia
+normal | Hiperbolė | Vasara
+normal | Hiperbolė | Sugrįžk
+normal | Džordana Butkutė | Dėl tavęs
+normal | Ovidijus Vyšniauskas | Mažytė
+normal | Ovidijus Vyšniauskas | Išdalinau
+normal | Naktinės personos | Kaltas ruduo
+normal | Naktinės personos | Labai norėčiau
+normal | Dinamika | Jaunystės laivai
+normal | Dinamika | Palinkėk man gero vėjo
+normal | Poliarizuoti stiklai | Mėlynakė Stasė
+normal | Mokinukės | Klasiokas
+normal | Biplan | Vakar
+normal | Biplan | Anzelmutė
+normal | Lemon Joy | Kažkada
+normal | Lemon Joy | Mylėt tave taip beprotiška ir keista
+normal | SEL | Nustebink mane
+normal | SEL | Ne vakar
+normal | SEL | Tik tok
+normal | SEL | Aš žiūriu į tave pasauli
+normal | 69 danguje | Skrisim
+normal | 69 danguje | Aš prašau
+normal | G&G Sindikatas | Vokiečių gatvė
+normal | G&G Sindikatas | Muzika kuri saugo
+normal | InCulto | Eastern European Funk
+normal | Jurga | Prie žalio vandens
+normal | Jurga | Aukso pieva
+normal | Antis | Alio, alio
+normal | Antis | Krantas
+normal | Irena Starošaitė | Saulė leidžias
+normal | Saulius Prūsaitis | Norim šokti
+normal | Olialia pupytės | Pupytės
+normal | 2Kvėpavimas | Mėnulis
+normal | Natalija Bunkė | Vasaros mergaitės
+normal | Jazzu | Viskas puiku
+normal | Jazzu | Vasara
+normal | Leon Somov & Jazzu | Sugalvoki nora
+normal | Jessica Shy | Nieko nieko
+normal | Jessica Shy | Ašara
+normal | Jessica Shy | Nepyk ant manęs
+normal | Jessica Shy | Pasaka
+normal | Free Finga | Anglys
+normal | Free Finga | Chemija
+normal | Justinas Jarutis | Visi ženklai
+normal | Justinas Jarutis | Skambinau bažnyčiai
+normal | Vaidas Baumila | Bum ajajai
+normal | Vaidas Baumila | Apžavai
+normal | Vaidas Baumila | Marozika
+normal | Rokas Yan | Gegužis
+normal | Rokas Yan | Vakar vakare
+normal | Rokas Yan | Surask mane
+normal | Solo Ansamblis | Neturėjom dainos
+normal | Evgenya Redko | Patogu
+normal | Evgenya Redko | Įkliuvau
+normal | Furytto | Paskendę vyne
+normal | bielskis | Milijonas naktų
+normal | Katarsis | Vasarą galvoj minoras
+normal | Paulina Paukštaitytė | Pasilik praeity
+normal | GJan | Važiuoju kur širdis
+normal | Adrina | Atsukim laiką
+normal | Donatas Montvydas | Jausmai
+normal | Jovani | Jis
+normal | Jovani | Nebijok
+normal | Remis Retro | Panelė verta milijono
+normal | Saulės Kliošas | Paskambink man
+hard | Foje | Tušti delnai
+hard | Foje | Aš numirsiu vistiek
+hard | Foje | Pasiimk mane
+hard | Foje | Vieną kartą Paryžiuj
+hard | Andrius Mamontovas | Marso kanjonai
+hard | Andrius Mamontovas | Raudonas ruduo
+hard | Andrius Mamontovas | Aukščiau debesų
+hard | Marijonas Mikutavičius | Tu čia, tu čia
+hard | Marijonas Mikutavičius | Drąsių nieks nežudo
+hard | Marijonas Mikutavičius | Nemirtingi
+hard | Stasys Povilaitis | Kristina
+hard | Stasys Povilaitis | Sudeginti tiltai
+hard | Stasys Povilaitis | Tavo langų šiluma
+hard | Edmundas Kučinskas | Karštai mylėjo jie vienas kitą
+hard | Edmundas Kučinskas | Marina
+hard | Hiperbolė | Pamiršk mane
+hard | Hiperbolė | Ieškosiu tavęs
+hard | Hiperbolė | Himnas gyvenimui
+hard | Džordana Butkutė | Viskas praeity
+hard | Džordana Butkutė | Išvažiuosiu prie jūros
+hard | Radži | O daktare, padėk
+hard | Radži | Verksi tu
+hard | Žilvinas Žvagulis | Klaipėda
+hard | Žilvinas Žvagulis | Alaus danguje nėra
+hard | Irena Starošaitė | Sugrįžtu į Nidą
+hard | Tomas Augulis | Neverk širdele neverk
+hard | Tomas Augulis | Pasaulis mažas
+hard | Vitalija Katunskytė | Robinzonas
+hard | Vitalija Katunskytė | Pražydo sodai
+hard | Rūta Ščiogolevaitė | Mama šoka mambo
+hard | Rūta Ščiogolevaitė | Šešėlio tavo aidas
+hard | Karina Krysko | Čia mano vasara
+hard | Naktinės personos | Kai jausmai užvaldo širdį
+hard | Naktinės personos | Sukasi ratu
+hard | Siela | Paskutinis herojus
+hard | Siela | Rudenio dievas
+hard | Skamp | You Got Style
+hard | Skamp | Summertime
+hard | Skamp | Nieko Panasaus Feat. A. Mamontovas
+hard | Lemon Joy | Be atšvaitų
+hard | Lemon Joy | Ar verta laukt kol užsidegs žalia šviesa
+hard | Lemon Joy | Abejinga vitrinų šviesa
+hard | Gintariniai laikai | Tyliai tyliau
+hard | Gintariniai laikai | Nemylėjau tavęs
+hard | Delfinai | Viskas bus gerai
+hard | Delfinai | Geltonas miestas
+hard | Patruliai | Vyšnių sodai
+hard | Patruliai | Meilės vandenynas
+hard | Poliarizuoti stiklai | Medžiai be lapų
+hard | Poliarizuoti stiklai | Kas pasaulyje gražiausia
+hard | Antis | Kažkas atsitiko
+hard | Antis | Nauji metai
+hard | SEL | Sel 600
+hard | SEL | Nereikia žodžių
+hard | SEL | Ten kur sapnai
+hard | G&G Sindikatas | Žaibo rykštė
+hard | G&G Sindikatas | Didžiojo piršto teorija
+hard | G&G Sindikatas | Tu ne karalius
+hard | Jurga | Smėlio žmonės
+hard | Jurga | Angelai
+hard | Linas Adomaitis | Vandenynai
+hard | Linas Adomaitis | Ar tu ją matei
+hard | Alina Orlova | Vaiduokliai
+hard | Alina Orlova | Lijo
+hard | Alina Orlova | Vasaris
+hard | Ieva Narkutė | Raudoni vakarai
+hard | Ieva Narkutė | Kai muzika baigias
+hard | Vidas Bareikis | Ežero dugne
+hard | Vidas Bareikis | Pažiūrėk į mane, mama
+hard | Beissoul & Einius | Į marias į valias
+hard | 8 kambarys | Ieškau
+hard | 8 kambarys | Nesibaigianti vasara
+hard | Gabrielius Vagelis | Lūpų saldumo
+hard | Gabrielius Vagelis | Man moji
+hard | GJan | Atidaviau tau viską
+hard | GJan | Kaip man atmylėt tave
+hard | Lilas ir Innomine | Pakeliui
+hard | Lilas ir Innomine | Kas jūs?
+hard | Lilas ir Innomine | Mano nemylimas kaimyne
+hard | Giedrė | Kiaurai sielas
+hard | Monique | Palauksiu kol užmigsi
+hard | ba. | Sugebėt pasikeist
+hard | ba. | Pažadai
+hard | Angelou | Saulė
+hard | Angelou | A lyga
+hard | Furytto | Atvirai
+hard | Furytto | Barakuda
+hard | Furytto | Deimantai
+hard | Solo Ansamblis | Šermukšnis
+hard | Solo Ansamblis | Tekstai užrašai
+hard | Evgenya Redko | Čempionai
+hard | Evgenya Redko | Nebeatpažįstama
+hard | FC Baseball | Labai
+hard | jautì | Pražys
+hard | Silvester Belt | Ar dar matai
+hard | Vaidas Baumila | Suknelė
+hard | Vaidas Baumila | Gėlė
+hard | Vaidas Baumila | Milijonai
+hard | Justinas Jarutis | Tu palauk
+hard | Justinas Jarutis | Tavęs
+insane | Foje | Saugok vaikystę
+insane | Foje | Atsimenu tai
+insane | Foje | Pėdos ant drėgno akmens
+insane | Foje | Žvakių šviesoje
+insane | Andrius Mamontovas | Degančios akys
+insane | Andrius Mamontovas | Ufonautai
+insane | Andrius Mamontovas | Tolimų žvaigždžių šviesa
+insane | Andrius Mamontovas | Saldi juoda naktis
+insane | Marijonas Mikutavičius | Mano žemė
+insane | Marijonas Mikutavičius | Leidom pasileidom
+insane | Marijonas Mikutavičius | Neišeik į karą
+insane | Stasys Povilaitis | Tu man atleisk
+insane | Stasys Povilaitis | Kai esi šalia
+insane | Stasys Povilaitis | Orchidėja
+insane | Stasys Povilaitis | Paklydo ramunė
+insane | Vytautas Kernagis | Kaip gražu miške
+insane | Vytautas Kernagis | Margi sakalai
+insane | Vytautas Kernagis | Kalifornija
+insane | Hiperbolė | Rugiuose
+insane | Hiperbolė | Aš dar dainuosiu
+insane | Hiperbolė | Žingsniai
+insane | Kastytis Kerbedis | Sustok, traukiny
+insane | Kastytis Kerbedis | Pienių vynas
+insane | Ovidijus Vyšniauskas | Žvaigždė rūke
+insane | Ovidijus Vyšniauskas | Kelias į tavo namus
+insane | Gytis Paškevičius | Šiam pasauly
+insane | Gytis Paškevičius | Tu vėjo paklausk
+insane | Gytis Paškevičius | Mano kraštas
+insane | Violeta Riaubiškytė | Raganų puota
+insane | Violeta Riaubiškytė | Oi, palauk, palauk
+insane | Aušrinė Gerikienė | Viso gero sudie
+insane | Aušrinė Gerikienė | Kai neša sparnai
+insane | Radži | Smaragdo akys
+insane | Radži | Taboras
+insane | Vairas | Bronė
+insane | Vairas | Otelas
+insane | Vairas | Šaltas vėjas
+insane | Exem | Afrika 2006
+insane | Exem | Manyje uždek žvaigždes
+insane | Žas | Palanga
+insane | Žas | Norėjau skristi
+insane | Mokinukės | Melagis
+insane | Mokinukės | Pažadai
+insane | Siela | Ji svajoja
+insane | Siela | Mus palieka angelai
+insane | Siela | Pirmos meilės liga
+insane | Skamp | Padaryta dar viena
+insane | Skamp | Superstar
+insane | Naktinės personos | Paskendęs miestas
+insane | Naktinės personos | Gerumu gerumu
+insane | Dinamika | Tavo balsas
+insane | Dinamika | Liepų medus
+insane | Rytis Cicinas | Mama, myliu ją
+insane | Ruslanas Kirilkinas | Lietaus ženklai
+insane | Ruslanas Kirilkinas | Rytas perone
+insane | Kitava | Tiek nedaug
+insane | Aistė Smilgevičiūtė ir Skylė | Strazdas
+insane | Aistė Smilgevičiūtė ir Skylė | Man toli iki tavęs
+insane | Biplan | Iš taško A
+insane | Biplan | Sapnų gaudyklė
+insane | Biplan | Ketvirtadienis
+insane | Lemon Joy | Ne apie mus
+insane | Lemon Joy | Toli
+insane | Lemon Joy | Ylang Ylang
+insane | Antis | Alyvos
+insane | Antis | Lietuvos valstybė
+insane | G&G Sindikatas | Rytojui reikia nedaug
+insane | G&G Sindikatas | Pasaka apie 2 brolius
+insane | G&G Sindikatas | 365 O.D.M.
+insane | InCulto | Close to Midnight
+insane | InCulto | Sabroso
+insane | Jurga | Laisvė
+insane | Jurga | Trys Kanados
+insane | Saulius Prūsaitis | Tu nemoki
+insane | Saulius Prūsaitis | Svajoklis
+insane | Alina Orlova | Paskutinio mamuto daina
+insane | Alina Orlova | Mėnulis
+insane | Daddy Was a Milkman | Breathe In
+insane | Daddy Was a Milkman | Tinginio vasara
+insane | Garbanotas | Liūdnos akys
+insane | Garbanotas | Ilgesys
+insane | Kamanių šilelis | Šalis nepaliesta
+insane | Kamanių šilelis | Aš lauksiu tavęs
+insane | Leon Somov | Šokių aikštelėje
+insane | Leon Somov | Dūšia
+insane | Leon Somov & Jazzu | Nieko nesakyk
+insane | Leon Somov & Jazzu | Lower Than the Ground
+insane | Jazzu | Mergytei '99
+insane | Jazzu | Dumblas
+insane | Monika LIU | Vaikinai trumpais šortais
+insane | Monika LIU | Kodėl tu čia?
+insane | Monika Linkytė | Po dangum
+insane | Monika Linkytė | Stay
+insane | Ieva Zasimauskaitė | When We're Old
+insane | Donatas Montvydas | 17
+insane | Donatas Montvydas | Kol vakaras ilgas
+insane | Flying Saucer Gang | Tuk tuk
+insane | Flying Saucer Gang | Šaukštai po pietų
+insane | Gabrielė Vilkickytė | Patalai
+insane | Gabrielė Vilkickytė | Troleibusas
+insane | Paulina Paukštaitytė | Pažįstamas jausmas
+insane | OG Version | Bilietas į rojų
+insane | OG Version | Nugalėjau
+insane | Aleksandras Makejevas | Miražas
+insane | Aleksandras Makejevas | Tyliai saldžiai
+insane | Remis Retro | Iki aušros
+insane | Free Finga | Liūdna!
+insane | Free Finga | Klubas
+impossible | Foje | Liūdesys
+impossible | Foje | Balsas
+impossible | Andrius Mamontovas | Dar daugiau
+impossible | Hiperbolė | Tu grok
+impossible | Hiperbolė | Daktarai
+impossible | Hiperbolė | Medžių giesmė
+impossible | Antis | Pokštas
+impossible | Antis | Buržujus
+impossible | Antis | Klasėj mane kalbina
+impossible | Siela | Gedimino sapno vilkas
+impossible | Siela | Sielos sala
+impossible | Siela | Euforija
+impossible | Liūdni slibinai | Pieno fabrikelis
+impossible | Liūdni slibinai | Gipsas
+impossible | Liūdni slibinai | Anykščių šilelis
+impossible | Exem | Kvolinosi mergužėla
+impossible | Exem | Klaipėda 3006
+impossible | Aistė Smilgevičiūtė ir Skylė | Jūržolių šokis
+impossible | Aistė Smilgevičiūtė ir Skylė | Baltas brolis
+impossible | Aistė Smilgevičiūtė ir Skylė | Klajūnė
+impossible | Vairas | Zita
+impossible | Vairas | Kojinės
+impossible | Vairas | Žvejo vestuvės
+impossible | Poliarizuoti stiklai | Aloyzas
+impossible | Poliarizuoti stiklai | Dėdė Petras
+impossible | Poliarizuoti stiklai | Gyvenimo arklys
+impossible | Skamp | Ankata
+impossible | Skamp | Sportas
+impossible | Skamp | Nemiegančios naktys
+impossible | Delfinai | Nekalta
+impossible | Delfinai | Paskutinė minutė
+impossible | Patruliai | Pašauki mane
+impossible | Patruliai | Švyturys
+impossible | Kastytis Kerbedis | Lapinas
+impossible | Kastytis Kerbedis | Vėjai keturi
+impossible | Žilvinas Žvagulis | Čeburekų pardavėja
+impossible | Žilvinas Žvagulis | Laisvo oro direktorius
+impossible | Irena Starošaitė | Europos vidury
+impossible | Irena Starošaitė | Nubudom per vėlai
+impossible | Tomas Augulis | Vilniaus stogai
+impossible | Tomas Augulis | Kelelis tolimas
+impossible | Vitalija Katunskytė | Paklydome...
+impossible | Vitalija Katunskytė | Rio de Žaneiro karnavalas
+impossible | Gytis Paškevičius | Prasilenkę traukiniai
+impossible | Gytis Paškevičius | Rugpjūčio žemuogės
+impossible | Karina Krysko | Be kaukių
+impossible | Karina Krysko | Kaukė
+impossible | Biplan | Kapitonai
+impossible | Biplan | Nuo nulio iki mėnulio
+impossible | Lemon Joy | Nekęsk manęs dar stipriau
+impossible | Lemon Joy | Vasaros laiškai
+impossible | Lemon Joy | Tavo draugas
+impossible | SEL | Tarp sienų keturių
+impossible | SEL | Tarp amžinybės
+impossible | 69 danguje | 9 danguj
+impossible | 69 danguje | Meilės simfonija
+impossible | Gintariniai laikai | Žodžiai
+impossible | Gintariniai laikai | Vėjo baladė
+impossible | G&G Sindikatas | Misteris Alkotesteris
+impossible | G&G Sindikatas | Saugokit šviesą
+impossible | G&G Sindikatas | Guli guli
+impossible | Jurga | Instrukcija
+impossible | Jurga | Pilnatis
+impossible | Alina Orlova | Lichoradka
+impossible | Alina Orlova | Čudesa
+impossible | Ieva Narkutė | Sakyk, kur tu
+impossible | Ieva Narkutė | Liūdnos dainos
+impossible | Golden Parazyth | Vasara
+impossible | Golden Parazyth | Eik šviesos ieškot
+impossible | Garbanotas | Kūnas dangaus
+impossible | Kamanių šilelis | Myli
+impossible | Kamanių šilelis | Paleisk mane namo
+impossible | Daddy Was a Milkman | Viskas čia gerumu
+impossible | Daddy Was a Milkman | Gera tyloj
+impossible | Vidas Bareikis | Kupranugaris
+impossible | Beissoul & Einius | Adopted Child of Love
+impossible | Beissoul & Einius | Širdis
+impossible | 8 kambarys | Raudonam puodely
+impossible | 8 kambarys | Manęs nesužavėjai
+impossible | Abudu | Nejaučiu meilės
+impossible | Abudu | Stolkeris
+impossible | FC Baseball | Gyvenimas
+impossible | FC Baseball | Jauna Lietuva
+impossible | FC Baseball | Astro
+impossible | jautì | Grįšiu
+impossible | jautì | Mulkis
+impossible | ba. | JDS
+impossible | ba. | Veidas
+impossible | ba. | Iliuzija
+impossible | Solo Ansamblis | Baloje
+impossible | Solo Ansamblis | Slidu
+impossible | Solo Ansamblis | Tendencija
+impossible | Lilas ir Innomine | Frankenšteinas
+impossible | Lilas ir Innomine | Cigaretė
+impossible | Lilas ir Innomine | Ant Vilniaus krašto
+impossible | Gabrielė Vilkickytė | Pikta karūna
+impossible | Gabrielė Vilkickytė | Planeta Palanga
+impossible | Monique | Make Me Human
+impossible | Monique | Paleidžiu tave
+impossible | Angelou | Drugio efektas
+impossible | Angelou | Opia
+impossible | Katarsis | DES
+impossible | Katarsis | Spengia galvoje
+impossible | Flying Saucer Gang | Bullseye
+impossible | Flying Saucer Gang | Gauja
