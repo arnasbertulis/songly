@@ -1,9 +1,11 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { DIFFICULTIES, type Song } from '../game/song'
+import { DIFFICULTIES } from '../game/song'
+import { createTestSong } from '../testSong'
 import { prepareSongs } from './prepareSongs'
 
-const catalogue: Song[] = DIFFICULTIES.flatMap((difficulty, index) =>
-  [index + 1, index + 11].map((id) => ({
+const catalogue = DIFFICULTIES.flatMap((difficulty, index) =>
+  [index + 1, index + 11].map((id) =>
+ createTestSong({
     id,
     title: `Song ${id}`,
     artist: `Artist ${id}`,
@@ -20,7 +22,6 @@ function answerLookups(hasPreview: (id: number) => boolean) {
     const results = ids.map((trackId) => ({
       trackId,
       previewUrl: hasPreview(trackId) ? `audio-${trackId}` : undefined,
-      artworkUrl100: 'cover/100x100bb.jpg',
       trackViewUrl: 'store',
     }))
     return Promise.resolve(Response.json({ results }))
@@ -38,7 +39,6 @@ test('looks up all five songs in one request per country', async () => {
   expect(songs.map(({ id }) => id)).toEqual([1, 2, 3, 4, 5])
   expect(previews.get(1)).toEqual({
     audioUrl: 'audio-1',
-    coverUrl: 'cover/400x400bb.jpg',
     storeUrl: 'store',
   })
   expect(fetchFake).toHaveBeenCalledTimes(1)

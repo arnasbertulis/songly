@@ -1,15 +1,9 @@
 import { expect, test } from 'vitest'
-import type { Song } from '../game/song'
+import type { Difficulty } from '../game/song'
+import { createTestSong } from '../testSong'
 import { addHeardSong } from './heardSongs'
 
-const song = (id: number, difficulty: Song['difficulty']): Song => ({
-  id,
-  title: `Song ${id}`,
-  artist: `Artist ${id}`,
-  artistId: id,
-  country: 'us',
-  difficulty,
-})
+const song = (id: number, difficulty: Difficulty) => createTestSong({ id, difficulty })
 const first = song(1, 'easy')
 const second = song(2, 'easy')
 const other = song(3, 'hard')

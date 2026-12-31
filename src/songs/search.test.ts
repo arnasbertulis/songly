@@ -1,9 +1,9 @@
 import { expect, test } from 'vitest'
-import type { Song } from '../game/song'
+import { createTestSong } from '../testSong'
 import { makeSearchable, searchSongs } from './search'
 
-function song(id: number, title: string, artist: string): Song {
-  return { id, title, artist, artistId: id, country: 'us', difficulty: 'easy' }
+function song(id: number, title: string, artist: string) {
+  return createTestSong({ id, title, artist })
 }
 
 const songs = makeSearchable([

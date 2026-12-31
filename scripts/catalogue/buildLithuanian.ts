@@ -1,12 +1,12 @@
 import { readFile } from 'node:fs/promises'
-import type { Song } from '../../src/game/song.ts'
-import { createSong, withCuratedSpelling } from './createSong.ts'
+import { addCovers } from './addCovers.ts'
+import { createSong, withCuratedSpelling, type SongDraft } from './createSong.ts'
 import { parseCuratedList } from './curatedList.ts'
 import { findSong } from './findSong.ts'
 import { saveSongs } from './saveSongs.ts'
 
 const curatedSongs = parseCuratedList(await readFile('scripts/catalogue/lithuanian.txt', 'utf8'))
-const songs = new Map<number, Song>()
+const songs = new Map<number, SongDraft>()
 
 for (const song of curatedSongs) {
   const match = await findSong(song, 'lt')
@@ -18,4 +18,4 @@ for (const song of curatedSongs) {
   }
 }
 
-await saveSongs('src/songs/lithuanian.json', [...songs.values()])
+await saveSongs('src/songs/lithuanian.json', await addCovers([...songs.values()]))

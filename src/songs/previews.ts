@@ -2,14 +2,12 @@ import type { Song } from '../game/song'
 
 export type Preview = {
   audioUrl: string
-  coverUrl: string
   storeUrl: string
 }
 
 type AppleSong = {
   trackId: number
   previewUrl?: string
-  artworkUrl100: string
   trackViewUrl: string
 }
 
@@ -27,19 +25,8 @@ export async function fetchPreviews(songs: Song[]): Promise<Map<number, Preview>
   return new Map(
     responses
       .flat()
-      .flatMap(({ trackId, previewUrl, artworkUrl100, trackViewUrl }) =>
-        previewUrl
-          ? [
-              [
-                trackId,
-                {
-                  audioUrl: previewUrl,
-                  coverUrl: artworkUrl100.replace('100x100', '400x400'),
-                  storeUrl: trackViewUrl,
-                },
-              ] as const,
-            ]
-          : [],
+      .flatMap(({ trackId, previewUrl, trackViewUrl }) =>
+        previewUrl ? [[trackId, { audioUrl: previewUrl, storeUrl: trackViewUrl }] as const] : [],
       ),
   )
 }

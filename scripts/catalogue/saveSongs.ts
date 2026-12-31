@@ -1,8 +1,8 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
-import type { Song } from '../../src/game/song.ts'
+import type { StoredSong } from '../../src/game/song.ts'
 
-export async function saveSongs(file: string, songs: Song[]) {
+export async function saveSongs(file: string, songs: StoredSong[]) {
   const lines = songs.map((song) => `  ${JSON.stringify(song)}`)
 
   await mkdir(dirname(file), { recursive: true })
