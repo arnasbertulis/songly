@@ -7,7 +7,7 @@ test('gives the first seconds more room than the last ones', () => {
   expect(positionOf(30)).toBe(1)
 })
 
-test.each([0.1, 0.5, 1, 7.3, 30])('finds %d seconds again from its position', (seconds) => {
+test.each([0.1, 0.13, 0.5, 1, 7.36, 30])('finds %d seconds again from its position', (seconds) => {
   expect(secondsAt(positionOf(seconds))).toBe(seconds)
 })
 

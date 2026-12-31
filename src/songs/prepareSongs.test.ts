@@ -1,20 +1,16 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { DIFFICULTIES } from '../game/song'
+import { DIFFICULTIES, type Song } from '../game/song'
 import { createTestSong } from '../testSong'
-import { prepareSongs } from './prepareSongs'
+import { pickGame } from './pickSongs'
+import { NoMatchingSongsError, prepareSongs } from './prepareSongs'
 
-const catalogue = DIFFICULTIES.flatMap((difficulty, index) =>
+const catalogue: Song[] = DIFFICULTIES.flatMap((difficulty, index) =>
   [index + 1, index + 11].map((id) =>
- createTestSong({
-    id,
-    title: `Song ${id}`,
-    artist: `Artist ${id}`,
-    artistId: id,
-    country: id > 10 ? 'gb' : 'us',
-    difficulty,
-  })),
+    createTestSong({ id, artistId: id, country: id > 10 ? 'gb' : 'us', difficulty }),
+  ),
 )
-const options = { heardIds: new Set([11, 12, 13, 14, 15]), uniqueArtists: true }
+const pick = (songs: Song[]) =>
+  pickGame(songs, { heardIds: new Set([11, 12, 13, 14, 15]), uniqueArtists: false })
 
 function answerLookups(hasPreview: (id: number) => boolean) {
   const fetchFake = vi.fn((url: string) => {
@@ -34,19 +30,16 @@ afterEach(() => vi.unstubAllGlobals())
 
 test('looks up all five songs in one request per country', async () => {
   const fetchFake = answerLookups(() => true)
-  const { songs, previews } = await prepareSongs(catalogue, options)
+  const { songs, previews } = await prepareSongs(catalogue, pick)
 
   expect(songs.map(({ id }) => id)).toEqual([1, 2, 3, 4, 5])
-  expect(previews.get(1)).toEqual({
-    audioUrl: 'audio-1',
-    storeUrl: 'store',
-  })
+  expect(previews.get(1)).toEqual({ audioUrl: 'audio-1', storeUrl: 'store' })
   expect(fetchFake).toHaveBeenCalledTimes(1)
 })
 
 test('replaces a song that lost its preview with one of the same difficulty', async () => {
   answerLookups((id) => id !== 3)
-  const { songs } = await prepareSongs(catalogue, options)
+  const { songs } = await prepareSongs(catalogue, pick)
 
   expect(songs.map(({ id }) => id)).toEqual([1, 2, 13, 4, 5])
 })
@@ -54,5 +47,9 @@ test('replaces a song that lost its preview with one of the same difficulty', as
 test('gives up when no previews can be found', async () => {
   answerLookups(() => false)
 
-  await expect(prepareSongs(catalogue, options)).rejects.toThrow()
+  await expect(prepareSongs(catalogue, pick)).rejects.toThrow()
+})
+
+test('says so when no songs match the chosen options', async () => {
+  await expect(prepareSongs([], pick)).rejects.toThrow(NoMatchingSongsError)
 })
