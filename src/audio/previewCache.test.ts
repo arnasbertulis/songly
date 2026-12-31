@@ -20,3 +20,16 @@ test('loads a preview again after it failed', async () => {
   await expect(loadAudio('song')).rejects.toThrow('Offline')
   await expect(loadAudio('song')).resolves.toBe(audio)
 })
+
+test('forgets the previews that were not used for the longest time', async () => {
+  const load = vi.fn(() => Promise.resolve(audio))
+  const loadAudio = createPreviewCache(load)
+
+  for (const url of ['first', 'second', '3', '4', '5', '6', '7', 'first', '8', 'first']) {
+    await loadAudio(url)
+  }
+  expect(load).toHaveBeenCalledTimes(8)
+
+  await loadAudio('second')
+  expect(load).toHaveBeenCalledTimes(9)
+})
