@@ -516,7 +516,12 @@ test('the marker can be dragged while the game slides in', async ({ page }) => {
   await page.getByText('Lithuanian', { exact: true }).click()
   const slider = page.getByRole('slider', { name: 'Song position' })
 
-  await slider.evaluate((element) => element.getAnimations().forEach((motion) => motion.pause()))
+  await slider.evaluate((element) =>
+    element.getAnimations().forEach((motion) => {
+      motion.pause()
+      motion.currentTime = 250
+    }),
+  )
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeEnabled()
   const box = await slider.boundingBox()
   await page.mouse.click((box?.x ?? 0) + (box?.width ?? 0) / 2, (box?.y ?? 0) + 20)
