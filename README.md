@@ -17,13 +17,14 @@ npm install
 npm run dev
 ```
 
-| Command             | Purpose                    |
-| ------------------- | -------------------------- |
-| `npm test`          | Run the tests              |
-| `npm run lint`      | Find code problems         |
-| `npm run typecheck` | Check the types            |
-| `npm run format`    | Format the code            |
-| `npm run build`     | Build the site into `dist` |
+| Command             | Purpose                      |
+| ------------------- | ---------------------------- |
+| `npm test`          | Run the tests                |
+| `npm run test:e2e`  | Play full games in a browser |
+| `npm run lint`      | Find code problems           |
+| `npm run typecheck` | Check the types              |
+| `npm run format`    | Format the code              |
+| `npm run build`     | Build the site into `dist`   |
 
 ## Songs
 
