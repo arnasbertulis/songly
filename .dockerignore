@@ -1,0 +1,9 @@
+.git
+.cache
+.env
+node_modules
+dist
+coverage
+mockups
+playwright-report
+test-results
