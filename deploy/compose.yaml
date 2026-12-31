@@ -1,0 +1,27 @@
+# Must stay unique on the server: projects that share a name remove each
+# other's containers.
+name: songly
+
+services:
+  web:
+    image: ghcr.io/arnasbertulis/songly:${SONGLY_TAG:?set by deploy.sh}
+    container_name: songly-web
+    restart: unless-stopped
+    mem_limit: 128m
+    networks:
+      - edge
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1/']
+      interval: 5s
+      timeout: 3s
+      retries: 6
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+
+networks:
+  # Shared with the proxy that owns the public ports.
+  edge:
+    external: true

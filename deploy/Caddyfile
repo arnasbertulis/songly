@@ -1,0 +1,26 @@
+# The proxy shared by every app on the server handles HTTPS and forwards here.
+:80 {
+	root * /srv
+	encode zstd gzip
+
+	header {
+		# Songs, previews and covers come from Apple. Everything else is ours.
+		Content-Security-Policy "default-src 'self'; connect-src 'self' https://itunes.apple.com https://audio-ssl.itunes.apple.com; img-src 'self' data: https://*.mzstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+
+	# Asset names change with their content, so they never go stale. Only files
+	# that exist, or a missing one would be remembered as missing.
+	@assets {
+		path /assets/*
+		file
+	}
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+
+	@others not path /assets/*
+	header @others Cache-Control no-cache
+
+	file_server
+}

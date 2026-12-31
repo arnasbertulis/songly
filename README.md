@@ -26,6 +26,10 @@ npm run dev
 | `npm run format`    | Format the code              |
 | `npm run build`     | Build the site into `dist`   |
 
+## Deployment
+
+Every merge to `main` that passes its checks goes live at [songly.arnasbertulis.com](https://songly.arnasbertulis.com). GitHub Actions builds a Docker image, and `deploy/deploy.sh` starts it on the server. If the new version does not start, the previous one comes back.
+
 ## Songs
 
 The song lists live in `src/songs`. They store titles, artists and Apple IDs, but no audio.
