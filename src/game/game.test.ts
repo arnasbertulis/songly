@@ -1,12 +1,14 @@
 import { describe, expect, test } from 'vitest'
-import { currentRound, startGame, totalPoints, updateGame, type GameAction } from './game'
 import { createTestSong } from '../testSong'
-import { DIFFICULTIES } from './song'
+import { currentRound, startGame, totalPoints, updateGame, type GameAction } from './game'
+import { DIFFICULTIES, type Song } from './song'
 
-const songs = DIFFICULTIES.map((difficulty, index) => createTestSong({ id: index + 1, difficulty }))
+const songs: Song[] = DIFFICULTIES.map((difficulty, index) =>
+  createTestSong({ id: index + 1, difficulty }),
+)
 
 function play(actions: GameAction[], suddenDeath = false) {
-  return actions.reduce(updateGame, startGame(songs, suddenDeath))
+  return actions.reduce(updateGame, startGame(songs, { suddenDeath, isEndless: false }))
 }
 
 test('starts on the easy song with 0.1 seconds unlocked', () => {
@@ -103,8 +105,75 @@ describe('skipping', () => {
   })
 })
 
+describe('visiting another difficulty', () => {
+  test('keeps what was unlocked and guessed in the song left behind', () => {
+    const game = play([
+      { type: 'unlock', seconds: 2 },
+      { type: 'guess', songId: 4 },
+      { type: 'visit', roundIndex: 3 },
+      { type: 'visit', roundIndex: 0 },
+    ])
+
+    expect(currentRound(game)).toMatchObject({ unlockedSeconds: 2, wrongGuessIds: [4] })
+  })
+
+  test('returns to the songs left behind before the game finishes', () => {
+    const lastSong = play([
+      { type: 'visit', roundIndex: 4 },
+      { type: 'guess', songId: 5 },
+      { type: 'continue' },
+    ])
+
+    expect(lastSong.status).toBe('playing')
+    expect(currentRound(lastSong).song.difficulty).toBe('easy')
+  })
+
+  test('is not possible once that song is over', () => {
+    const game = play([{ type: 'guess', songId: 1 }, { type: 'continue' }])
+
+    expect(updateGame(game, { type: 'visit', roundIndex: 0 })).toBe(game)
+  })
+
+  test('does not end a sudden death game', () => {
+    expect(play([{ type: 'visit', roundIndex: 2 }], true).status).toBe('playing')
+  })
+})
+
 test('ignores guesses while the answer is shown', () => {
   const game = play([{ type: 'guess', songId: 1 }])
 
   expect(updateGame(game, { type: 'guess', songId: 2 })).toBe(game)
+})
+
+describe('endless', () => {
+  const [first, second, third] = songs as [Song, Song, Song]
+  const playEndless = (actions: GameAction[]) =>
+    actions.reduce(updateGame, startGame([first], { suddenDeath: false, isEndless: true }))
+
+  test('waits for more songs instead of finishing', () => {
+    const waiting = playEndless([{ type: 'skip' }, { type: 'continue' }])
+    const actions: GameAction[] = [{ type: 'extend', songs: [second, third] }, { type: 'continue' }]
+    const extended = actions.reduce(updateGame, waiting)
+
+    expect(waiting.status).toBe('reviewing')
+    expect(extended.status).toBe('playing')
+    expect(currentRound(extended).song).toBe(second)
+  })
+
+  test('finishes on request and leaves out songs without an answer', () => {
+    const game = playEndless([
+      { type: 'extend', songs: [second] },
+      { type: 'guess', songId: first.id },
+      { type: 'continue' },
+      { type: 'finish' },
+    ])
+
+    expect(game.status).toBe('finished')
+    expect(game.rounds.map(({ song }) => song)).toEqual([first])
+    expect(currentRound(game).song).toBe(first)
+  })
+
+  test('has nothing to finish before the first answer', () => {
+    expect(playEndless([{ type: 'finish' }]).status).toBe('playing')
+  })
 })
