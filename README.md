@@ -4,6 +4,8 @@ Guess the song from a snippet as short as 0.1 seconds. The less you need to hear
 
 - Five songs per game, from easy to impossible
 - Global hits or Lithuanian music
+- Endless games in the difficulties you choose
+- Only your favourite artists, or everyone except the ones you leave out
 - Sudden death, where one skip ends the game
 
 Songly is a non-commercial project. Song previews are provided by Apple Music.
