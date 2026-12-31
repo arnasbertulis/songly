@@ -1,8 +1,10 @@
-import type { Country, Difficulty, Song } from '../../src/game/song.ts'
+import type { Country, Difficulty, StoredSong } from '../../src/game/song.ts'
 import { normalise } from '../../src/songs/normalise.ts'
 import { removeRemasterLabel, type AppleSong, type ChartSong } from './matching.ts'
 
-export function createSong(match: AppleSong, country: Country, difficulty: Difficulty): Song {
+export type SongDraft = Omit<StoredSong, 'cover'>
+
+export function createSong(match: AppleSong, country: Country, difficulty: Difficulty): SongDraft {
   return {
     id: match.trackId,
     title: removeRemasterLabel(match.trackName),
@@ -13,7 +15,7 @@ export function createSong(match: AppleSong, country: Country, difficulty: Diffi
   }
 }
 
-export function withCuratedSpelling(song: Song, curated: ChartSong): Song {
+export function withCuratedSpelling(song: SongDraft, curated: ChartSong): SongDraft {
   return {
     ...song,
     title: preferSpelling(curated.title, song.title),

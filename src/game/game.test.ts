@@ -1,15 +1,9 @@
 import { describe, expect, test } from 'vitest'
 import { currentRound, startGame, totalPoints, updateGame, type GameAction } from './game'
-import { DIFFICULTIES, type Song } from './song'
+import { createTestSong } from '../testSong'
+import { DIFFICULTIES } from './song'
 
-const songs: Song[] = DIFFICULTIES.map((difficulty, index) => ({
-  id: index + 1,
-  title: `Song ${index + 1}`,
-  artist: `Artist ${index + 1}`,
-  artistId: index + 1,
-  country: 'us',
-  difficulty,
-}))
+const songs = DIFFICULTIES.map((difficulty, index) => createTestSong({ id: index + 1, difficulty }))
 
 function play(actions: GameAction[], suddenDeath = false) {
   return actions.reduce(updateGame, startGame(songs, suddenDeath))

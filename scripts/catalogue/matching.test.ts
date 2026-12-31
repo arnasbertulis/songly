@@ -81,3 +81,13 @@ test('prefers an exact title over one with a subtitle', () => {
 
   expect(match?.trackId).toBe(2)
 })
+
+test('rejects a different kind of version', () => {
+  const match = findMatch({ artist: 'Tame Impala', title: 'Dracula - JENNIE Remix' }, [
+    appleSong(1, 'Tame Impala', 'Dracula (with JENNIE) [Instrumental]'),
+    appleSong(2, 'Tame Impala', 'Dracula (JENNIE Remix) [Instrumental]'),
+    appleSong(3, 'Tame Impala', 'Dracula'),
+  ])
+
+  expect(match).toBeUndefined()
+})

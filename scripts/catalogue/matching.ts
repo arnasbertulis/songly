@@ -11,10 +11,11 @@ export type AppleSong = {
   artistId: number
   artistName: string
   previewUrl?: string
+  artworkUrl100?: string
 }
 
 const ALTERNATE_VERSION =
-  /\b(remix|mix|live|karaoke|instrumental|acoustic|sped up|slowed|nightcore|cover|tribute|demo|a cappella|acapella|(?<!radio )edit|reprise|commentary|workout|lullaby|8d|re-?recorded|orchestral|piano version)\b/i
+  /\b(remix|mix|mixed|live|karaoke|instrumental|acoustic|sped up|slowed|nightcore|cover|tribute|demo|a cappella|acapella|(?<!radio )edit|reprise|commentary|workout|lullaby|8d|re-?recorded|orchestral|piano version)\b/gi
 const FEATURED_ARTISTS = /[([](w\/|with |feat\.?|ft\.?|from )[^)\]]*[)\]]/gi
 const SUBTITLE = /\s*([([][^)\]]*[)\]]| - .*$)/g
 const REMASTER = /\s*([([][^)\]]*remaster[^)\]]*[)\]]|- [^-]*remaster.*$)/gi
@@ -27,7 +28,7 @@ export function songKey({ artist, title }: ChartSong): string {
   return `${normalise(artist)}|${coreTitle(title)}`
 }
 
-export function removeDuplicates(songs: ChartSong[]): ChartSong[] {
+export function removeDuplicates<T extends ChartSong>(songs: T[]): T[] {
   const seen = new Set<string>()
 
   return songs.filter((song) => {
@@ -43,7 +44,7 @@ export function findMatch(song: ChartSong, candidates: AppleSong[]): AppleSong |
     (candidate) =>
       candidate.previewUrl !== undefined &&
       isSameArtist(song.artist, candidate.artistName) &&
-      isAlternateVersion(candidate.trackName) === isAlternateVersion(song.title),
+      versionOf(candidate.trackName) === versionOf(song.title),
   )
 
   return (
@@ -75,8 +76,10 @@ function coreTitle(title: string): string {
   return normalise(removeRemasterLabel(title.replace(FEATURED_ARTISTS, '')))
 }
 
-function isAlternateVersion(title: string): boolean {
-  return ALTERNATE_VERSION.test(title)
+function versionOf(title: string): string {
+  const words = title.toLowerCase().match(ALTERNATE_VERSION) ?? []
+
+  return [...new Set(words)].sort().join()
 }
 
 function isSameArtist(expected: string, actual: string): boolean {

@@ -1,14 +1,15 @@
 import { expect, test } from 'vitest'
-import { DIFFICULTIES, type Song } from '../game/song'
+import { DIFFICULTIES } from '../game/song'
+import { createTestSong } from '../testSong'
 import { pickSongs } from './pickSongs'
 
-const songs: Song[] = DIFFICULTIES.flatMap((difficulty, index) =>
-  [1, 2].map((artistId) => ({
+const songs = DIFFICULTIES.flatMap((difficulty, index) =>
+  [1, 2].map((artistId) =>
+ createTestSong({
     id: index * 10 + artistId,
     title: `${difficulty} ${artistId}`,
     artist: `Artist ${artistId}`,
     artistId: artistId === 1 ? 1 : index + 2,
-    country: 'us',
     difficulty,
   })),
 )

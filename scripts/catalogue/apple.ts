@@ -23,6 +23,10 @@ export function fetchTopSongs(artistId: number, country: Country) {
   return fetchSongs('lookup', { id: String(artistId), limit: '200', country })
 }
 
+export function fetchSongsById(ids: number[], country: Country) {
+  return fetchSongs('lookup', { id: ids.join(), country })
+}
+
 function search(parameters: Record<string, string>) {
   return fetchSongs('search', { ...parameters, media: 'music' })
 }
@@ -59,12 +63,13 @@ async function request(url: string): Promise<AppleSong[]> {
       const { results } = (await response.json()) as { results: Partial<AppleSong>[] }
       return results
         .filter(isSong)
-        .map(({ trackId, trackName, artistId, artistName, previewUrl }) => ({
+        .map(({ trackId, trackName, artistId, artistName, previewUrl, artworkUrl100 }) => ({
           trackId,
           trackName,
           artistId,
           artistName,
           previewUrl,
+          artworkUrl100,
         }))
     }
 

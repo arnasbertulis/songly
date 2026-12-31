@@ -1,9 +1,11 @@
-import type { Country, Difficulty, Song } from '../../src/game/song.ts'
-import { createSong } from './createSong.ts'
-import { fetchChart } from './charts.ts'
+import type { Country, Difficulty } from '../../src/game/song.ts'
+import { addCovers } from './addCovers.ts'
+import { fetchAllTimeChart, fetchWeeklyChart, isMusic } from './charts.ts'
+import { createSong, type SongDraft } from './createSong.ts'
 import { findSong } from './findSong.ts'
 import { removeDuplicates, type AppleSong, type ChartSong } from './matching.ts'
 import { saveSongs } from './saveSongs.ts'
+import { findStreams } from './streams.ts'
 
 const DIFFICULTY_SIZES: [Difficulty, number][] = [
   ['easy', 500],
@@ -16,12 +18,9 @@ const difficulties = DIFFICULTY_SIZES.flatMap(([difficulty, size]) =>
   Array<Difficulty>(size).fill(difficulty),
 )
 
-const charts = await Promise.all([
-  fetchChart('songs.html'),
-  fetchChart('country/global_weekly_totals.html'),
-])
-const chartSongs = removeDuplicates(charts.flat())
-const songs = new Map<number, Song>()
+const charts = await Promise.all([fetchAllTimeChart(), fetchWeeklyChart()])
+const chartSongs = removeDuplicates(charts.flat().filter(isMusic))
+const songs = new Map<number, SongDraft>()
 
 for (const [index, chartSong] of chartSongs.entries()) {
   const difficulty = difficulties[songs.size]
@@ -33,7 +32,10 @@ for (const [index, chartSong] of chartSongs.entries()) {
   const { match, country } = await findOnApple(chartSong)
 
   if (match && !songs.has(match.trackId)) {
-    songs.set(match.trackId, createSong(match, country, difficulty))
+    songs.set(match.trackId, {
+      ...createSong(match, country, difficulty),
+      streams: await findStreams(chartSong),
+    })
   } else {
     console.warn(`No match for ${chartSong.artist} - ${chartSong.title}`)
   }
@@ -43,7 +45,7 @@ for (const [index, chartSong] of chartSongs.entries()) {
   }
 }
 
-await saveSongs('src/songs/global.json', [...songs.values()])
+await saveSongs('src/songs/global.json', await addCovers([...songs.values()]))
 
 async function findOnApple(song: ChartSong): Promise<{ match?: AppleSong; country: Country }> {
   const match = await findSong(song, 'us')
