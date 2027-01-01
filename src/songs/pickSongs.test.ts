@@ -71,6 +71,25 @@ describe('endless songs', () => {
     ])
   })
 
+  test('repeat the song played longest ago', () => {
+    const [first, second, third] = [1, 2, 3].map((id) => createTestSong({ id })) as [
+      Song,
+      Song,
+      Song,
+    ]
+    const options = { ...nothingHeard, playedSongs: [third, first, second, third] }
+
+    expect(ids(pickEndless([first, second, third], ['easy'], options))).toEqual([1, 2, 3, 1, 2])
+  })
+
+  test('come from another chosen difficulty before one repeats', () => {
+    const fewSongs = songs.filter(({ id }) => [1, 21, 22].includes(id))
+    const picked = ids(pickEndless(fewSongs, ['easy', 'hard'], nothingHeard))
+
+    expect(new Set(picked.slice(0, 3)).size).toBe(3)
+    expect(picked.slice(3)).toEqual(picked.slice(0, 2))
+  })
+
   test('are empty when no song fits', () => {
     expect(pickEndless([], DIFFICULTIES, nothingHeard)).toEqual([])
   })

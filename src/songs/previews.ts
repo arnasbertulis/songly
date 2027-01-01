@@ -5,6 +5,8 @@ export type Preview = {
   storeUrl: string
 }
 
+const LOOKUP_TIME_LIMIT_MS = 15_000
+
 type AppleSong = {
   trackId: number
   previewUrl?: string
@@ -34,6 +36,7 @@ export async function fetchPreviews(songs: Song[]): Promise<Map<number, Preview>
 async function lookUp(ids: number[], country: string): Promise<AppleSong[]> {
   const response = await fetch(
     `https://itunes.apple.com/lookup?id=${ids.join(',')}&country=${country}`,
+    { signal: AbortSignal.timeout(LOOKUP_TIME_LIMIT_MS) },
   )
 
   if (!response.ok) {
