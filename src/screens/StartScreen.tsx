@@ -23,6 +23,9 @@ type StartScreenProps = {
   gameOptions: GameOptions
   onChangeGameOptions: (changes: Partial<GameOptions>) => void
   onStart: (mode: Mode) => void
+  onChoosingArtists?: (isOpen: boolean) => void
+  isReturning?: boolean
+  previousBest?: { mode: Mode; score: number }
 }
 
 export function StartScreen({

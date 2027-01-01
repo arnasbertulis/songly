@@ -7,13 +7,21 @@ const PLACES = {
 
 type ModalProps = {
   label: string
+  describedBy?: string
   place?: keyof typeof PLACES
   onClose: () => void
   onClickOutside?: () => void
   children: ReactNode
 }
 
-export function Modal({ label, place = 'centre', onClose, onClickOutside, children }: ModalProps) {
+export function Modal({
+  label,
+  describedBy,
+  place = 'centre',
+  onClose,
+  onClickOutside,
+  children,
+}: ModalProps) {
   const dialog = useRef<HTMLDialogElement>(null)
 
   const [opener] = useState(() => document.activeElement)
@@ -32,6 +40,7 @@ export function Modal({ label, place = 'centre', onClose, onClickOutside, childr
     <dialog
       ref={dialog}
       aria-label={label}
+      aria-describedby={describedBy}
       onCancel={(event) => {
         event.preventDefault()
         onClose()

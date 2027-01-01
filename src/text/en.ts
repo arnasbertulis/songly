@@ -15,6 +15,8 @@ const largeNumber = new Intl.NumberFormat('en', {
 
 const seconds = (value: number) => `${decimal.format(value)}s`
 const points = (value: number) => `${wholeNumber.format(value)} ${value === 1 ? 'point' : 'points'}`
+const pointsLost = (lost: number) =>
+  lost === 0 ? 'No points lost.' : `That costs ${points(lost)}.`
 
 const difficulties: Record<Difficulty, string> = {
   easy: 'easy',
@@ -38,6 +40,7 @@ export const en = {
   difficulties,
   modes,
   themes,
+  intro: 'Hear a split second of a song and guess what it is.',
   songChoice: 'Songs',
   gameLength: 'Game length',
   gameLengths,
@@ -51,13 +54,17 @@ export const en = {
   chosenArtists: 'Chosen artists',
   findArtist: 'Find an artist',
   noArtists: 'No artists match that',
+  noChosenArtists: 'No artists chosen yet, so songs by everyone will play.',
+  artistsFailed: 'The artists could not be loaded.',
   removeArtist: (name: string) => `Remove ${name}`,
   songCount: (count: number) => `${wholeNumber.format(count)} ${count === 1 ? 'song' : 'songs'}`,
   songNumber: (value: number) => `Song ${wholeNumber.format(value)}`,
   highScore: (value: number) => `Best ${wholeNumber.format(value)}`,
   suddenDeath: 'Sudden death',
+  suddenDeathRule: 'Give up on one song and the game is over.',
   loadingSongs: 'Finding songs…',
   songsFailed: 'The songs could not be loaded. Check your connection and start again.',
+  moreSongsFailed: 'More songs could not be loaded. Check your connection and try again.',
   noMatchingSongs: 'No songs match your choices. Choose more artists or difficulties.',
   settings: 'Settings',
   theme: 'Theme',
@@ -85,13 +92,20 @@ export const en = {
   loadingAudio: 'Loading the song…',
   audioFailed: 'This song could not be loaded.',
   tryAgain: 'Try again',
+  firstPlayHint: (value: number) => `Press Play to hear the first ${seconds(value)}.`,
+  guessHint: 'Know it? Type your guess. To hear more, unlock time for points.',
+  cost: (value: number) => `−${wholeNumber.format(value)}`,
+  unlockMore: (value: number, cost: number) =>
+    `+${seconds(value)}, ${cost === 0 ? 'free' : `costs ${points(cost)}`}`,
   worthNow: (value: number) => `${points(value)} if you guess now`,
   worthAfterPlaying: (value: number) => `${points(value)} if you play this`,
   search: 'Guess by title or artist',
   noResults: 'No songs match that',
-  wrongGuess: (title: string, penalty: number) =>
-    `Not ${title}. That costs ${wholeNumber.format(penalty)} points.`,
-  repeatedGuess: (title: string) => `You already tried ${title}. No points lost.`,
+  wrongGuess: (title: string, lost: number) => `Not ${endSentence(title)} ${pointsLost(lost)}`,
+  rightArtist: (lost: number) => `Right artist, wrong song. ${pointsLost(lost)}`,
+  repeatedGuess: (title: string) => `You already tried ${endSentence(title)} No points lost.`,
+  howItWasGuessed: (heard: number, wrongGuesses: number) =>
+    `Heard ${hundredths.format(heard)}s${wrongGuesses === 0 ? '' : `, ${wholeNumber.format(wrongGuesses)} wrong ${wrongGuesses === 1 ? 'guess' : 'guesses'}`}`,
   skipped: 'Skipped',
   lost: 'Game over',
   listen: 'Listen on Apple Music',
@@ -103,8 +117,15 @@ export const en = {
   guessedCount: (guessed: number, total: number) =>
     `${wholeNumber.format(guessed)} of ${wholeNumber.format(total)} songs guessed`,
   unrankedGame: 'High scores only count when you play with all artists.',
+  unrankedEndless: 'High scores only count in 5-song games.',
   newHighScore: 'New high score',
+  newHighScoreBy: (value: number) =>
+    `New high score, ${wholeNumber.format(value)} more than before`,
   highScoreToBeat: (value: number) => `Your best is ${wholeNumber.format(value)}`,
 }
 
 export type Text = typeof en
+
+function endSentence(text: string): string {
+  return /[.!?…]$/.test(text) ? text : `${text}.`
+}
