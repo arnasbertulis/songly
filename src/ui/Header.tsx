@@ -25,8 +25,8 @@ export function Header({
   const text = useText()
 
   return (
-    <header className="flex items-center gap-1 px-4 py-2 sm:px-7 sm:py-4">
-      <div className="mr-auto text-2xl font-semibold tracking-tight">
+    <header className="flex flex-wrap items-center justify-end gap-x-1 px-4 py-2 max-[22rem]:gap-x-0 max-[22rem]:px-3 sm:px-7 sm:py-4 sideways:py-1">
+      <div className="mr-auto text-2xl font-semibold tracking-tight max-[22rem]:text-xl">
         {onOpenMenu ? (
           <button
             type="button"
