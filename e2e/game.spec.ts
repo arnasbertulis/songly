@@ -46,6 +46,7 @@ test('guessing every song at once scores 50,000 and saves the high score', async
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 
   await page.reload()
+  await page.getByRole('button', { name: 'Menu', exact: true }).click()
   await expect(page.getByText('Best 50,000')).toBeVisible()
 })
 
@@ -287,7 +288,7 @@ test('the volume slider changes the sound and is remembered', async ({ page }) =
   await expect(slider).toBeHidden()
   await expect.poll(loudness).toBeCloseTo(0.25, 2)
 
-  await startLithuanianGame(page)
+  await page.reload()
   await button.click()
   await expect(slider).toHaveValue('0.5')
   await page.keyboard.press('Escape')
@@ -423,6 +424,8 @@ test('a game can be limited to chosen artists', async ({ page }) => {
   ).toEqual(new Set(['Foje']))
 
   await page.reload()
+  await page.getByRole('button', { name: 'Quit' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Quit' }).click()
   await expect(page.getByText('Only 1 artist', { exact: true })).toBeVisible()
 })
 
