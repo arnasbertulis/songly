@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import {
   findMatch,
+  recordingKey,
   removeDuplicates,
   removeRemasterLabel,
   songKey,
@@ -90,4 +91,43 @@ test('rejects a different kind of version', () => {
   ])
 
   expect(match).toBeUndefined()
+})
+
+test.each([
+  [
+    'Calvin Harris',
+    'We Found Love (feat. Rihanna)',
+    'Rihanna',
+    'We Found Love (feat. Calvin Harris)',
+  ],
+  [
+    'Mark Ronson',
+    'Valerie (feat. Amy Winehouse)',
+    'Mark Ronson featuring Amy Winehouse',
+    'Valerie',
+  ],
+  [
+    "Kungs & Cookin' On 3 Burners",
+    'This Girl',
+    'Kungs',
+    "This Girl (Kungs vs Cookin' On 3 Burners)",
+  ],
+  ['Peggy Gou', '(It Goes Like) Nanana', 'Peggy Gou', '(It Goes Like) Nanana (Edit)'],
+])(
+  'recognises %s - %s as the same recording as %s - %s',
+  (artist, title, otherArtist, otherTitle) => {
+    expect(recordingKey(appleSong(1, artist, title))).toBe(
+      recordingKey(appleSong(2, otherArtist, otherTitle)),
+    )
+  },
+)
+
+test.each([
+  ['Lil Nas X', 'Old Town Road', 'Lil Nas X', 'Old Town Road (Remix)'],
+  ['Taylor Swift', 'Style', 'Taylor Swift', "Style (Taylor's Version)"],
+  ['OneRepublic', 'Apologize', 'Timbaland', 'Apologize (feat. OneRepublic)'],
+])('keeps %s - %s apart from %s - %s', (artist, title, otherArtist, otherTitle) => {
+  expect(recordingKey(appleSong(1, artist, title))).not.toBe(
+    recordingKey(appleSong(2, otherArtist, otherTitle)),
+  )
 })

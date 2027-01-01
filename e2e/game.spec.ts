@@ -487,7 +487,9 @@ test('a cover comes from another server when the first one does not answer', asy
       page
         .getByRole('dialog')
         .locator('img')
-        .evaluate((cover: HTMLImageElement) => cover.naturalWidth),
+        .evaluateAll((covers: HTMLImageElement[]) =>
+          Math.max(...covers.map(({ naturalWidth }) => naturalWidth)),
+        ),
     )
     .toBeGreaterThan(0)
 })

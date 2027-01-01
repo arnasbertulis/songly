@@ -16,7 +16,9 @@ export type AppleSong = {
 
 const ALTERNATE_VERSION =
   /\b(remix|mix|mixed|live|karaoke|instrumental|acoustic|sped up|slowed|nightcore|cover|tribute|demo|a cappella|acapella|(?<!radio )edit|reprise|commentary|workout|lullaby|8d|re-?recorded|orchestral|piano version)\b/gi
-const FEATURED_ARTISTS = /[([](w\/|with |feat\.?|ft\.?|from )[^)\]]*[)\]]/gi
+const FEATURED_ARTISTS = /[([](w\/|with |feat\.?|ft\.?|from |[^)\]]* vs\.? )[^)\]]*[)\]]/gi
+const CREDIT_WORDS = ['and', 'featuring', 'feat', 'ft', 'from', 'vs', 'with', 'w', 'x']
+const SAME_RECORDING_LABEL = /\b(original|radio edit|edit)\b/g
 const SUBTITLE = /\s*([([][^)\]]*[)\]]| - .*$)/g
 const REMASTER = /\s*([([][^)\]]*remaster[^)\]]*[)\]]|- [^-]*remaster.*$)/gi
 
@@ -26,6 +28,16 @@ export function removeRemasterLabel(title: string): string {
 
 export function songKey({ artist, title }: ChartSong): string {
   return `${normalise(artist)}|${coreTitle(title)}`
+}
+
+export function recordingKey({ artistName, trackName }: AppleSong): string {
+  const credits = [artistName, ...(trackName.match(FEATURED_ARTISTS) ?? [])].join(' ')
+  const names = normalise(credits)
+    .split(' ')
+    .filter((word) => !CREDIT_WORDS.includes(word))
+  const title = normalise(coreTitle(trackName).replace(SAME_RECORDING_LABEL, ''))
+
+  return `${[...new Set(names)].sort().join(' ')}|${title}`
 }
 
 export function removeDuplicates<T extends ChartSong>(songs: T[]): T[] {
