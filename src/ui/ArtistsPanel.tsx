@@ -4,6 +4,7 @@ import { loadCatalogue, MODES, type Mode } from '../songs/catalogues'
 import { normalise } from '../songs/normalise'
 import { listArtists, type Artist } from '../songs/performers'
 import { useText } from '../text/text'
+import { Button } from './Button'
 import { ChoiceGroup } from './ChoiceGroup'
 import { CheckIcon, CrossIcon } from './icons'
 import { SidePanel } from './SidePanel'
@@ -20,7 +21,7 @@ type ArtistsPanelProps = {
 export function ArtistsPanel({ initialMode, filters, onChange, onClose }: ArtistsPanelProps) {
   const text = useText()
   const [mode, setMode] = useState(initialMode)
-  const [artists, setArtists] = useState<Artist[]>()
+  const { artists, hasFailed, retry } = useArtists(mode)
   const [query, setQuery] = useState('')
   const { rule, names } = filters[mode]
   const results = useMemo(() => {
@@ -30,20 +31,6 @@ export function ArtistsPanel({ initialMode, filters, onChange, onClose }: Artist
       ?.filter(({ name }) => ` ${normalise(name)}`.includes(` ${words}`))
       .slice(0, MAX_RESULTS)
   }, [artists, query])
-
-  useEffect(() => {
-    let isCurrent = true
-
-    void loadCatalogue(mode).then((songs) => {
-      if (isCurrent) {
-        setArtists(listArtists(songs))
-      }
-    })
-
-    return () => {
-      isCurrent = false
-    }
-  }, [mode])
 
   function change(filter: ArtistFilter) {
     onChange({ ...filters, [mode]: filter })
@@ -101,10 +88,16 @@ export function ArtistsPanel({ initialMode, filters, onChange, onClose }: Artist
               ))}
             </ul>
           )}
+          {hasFailed && (
+            <div role="alert" className="grid justify-items-start gap-3">
+              <p>{text.artistsFailed}</p>
+              <Button onClick={retry}>{text.tryAgain}</Button>
+            </div>
+          )}
           <ul className="min-h-28 flex-1 basis-0 overflow-auto overscroll-contain">
             {results?.map(({ name, songCount }) => (
               <li key={name}>
-                <label className="flex cursor-pointer items-center gap-3 rounded-2xl px-3 py-2 select-none hover:bg-line has-focus-visible:outline-3 has-focus-visible:-outline-offset-3 has-focus-visible:outline-ink">
+                <label className="relative flex cursor-pointer items-center gap-3 rounded-2xl px-3 py-2 select-none hover:bg-line has-focus-visible:outline-3 has-focus-visible:-outline-offset-3 has-focus-visible:outline-ink">
                   <input
                     type="checkbox"
                     className="peer sr-only"
@@ -127,9 +120,38 @@ export function ArtistsPanel({ initialMode, filters, onChange, onClose }: Artist
             ))}
             {results?.length === 0 && <li className="px-3 py-2 text-soft">{text.noArtists}</li>}
           </ul>
-          <p className="text-base text-soft">{text.unrankedGame}</p>
+          <p className="text-base text-soft">
+            {names.length > 0 ? text.unrankedGame : text.noChosenArtists}
+          </p>
         </div>
       )}
     </SidePanel>
   )
+}
+
+function useArtists(mode: Mode) {
+  const [attempt, setAttempt] = useState(0)
+  const [loaded, setLoaded] = useState<{ mode: Mode; artists?: Artist[] }>()
+  const current = loaded?.mode === mode ? loaded : undefined
+
+  useEffect(() => {
+    let isCurrent = true
+    const finish = (artists?: Artist[]) => isCurrent && setLoaded({ mode, artists })
+
+    loadCatalogue(mode).then(
+      (songs) => finish(listArtists(songs)),
+      () => finish(),
+    )
+
+    return () => {
+      isCurrent = false
+    }
+  }, [mode, attempt])
+
+  function retry() {
+    setLoaded(undefined)
+    setAttempt(attempt + 1)
+  }
+
+  return { artists: current?.artists, hasFailed: current && !current.artists, retry }
 }

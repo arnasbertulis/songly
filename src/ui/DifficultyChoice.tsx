@@ -23,7 +23,7 @@ export function DifficultyChoice({ chosen, onChange }: DifficultyChoiceProps) {
   return (
     <fieldset>
       <legend className="sr-only">{text.difficultyChoice}</legend>
-      <div className="flex flex-wrap gap-x-4 gap-y-1 text-lg sm:gap-x-6 sm:text-xl">
+      <div className="-mx-2 flex flex-wrap text-lg sm:gap-x-2 sm:text-xl">
         {DIFFICULTIES.map((difficulty) => (
           <span key={difficulty} data-accent={difficulty}>
             <WordChoice
