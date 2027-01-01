@@ -13,7 +13,7 @@ export function Button({ look = 'plain', className = '', ...props }: ButtonProps
   return (
     <button
       type="button"
-      className={`rounded-full px-5 py-3 transition select-none active:scale-97 disabled:pointer-events-none disabled:opacity-50 ${LOOKS[look]} ${className}`}
+      className={`rounded-full px-5 py-3 transition select-none active:scale-97 disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 ${LOOKS[look]} ${className}`}
       {...props}
     />
   )

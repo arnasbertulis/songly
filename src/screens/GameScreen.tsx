@@ -93,7 +93,7 @@ export function GameScreen({
           {isEndless ? text.endGame : text.quit}
         </Button>
       </Header>
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-5 pt-1 sm:pt-[4.5dvh]">
+      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-5 pt-1 sm:pt-[4.5dvh] sideways:pt-0">
         <SetList game={game} onVisit={(index) => onAction({ type: 'visit', roundIndex: index })} />
         <RoundPanel
           key={roundIndex}

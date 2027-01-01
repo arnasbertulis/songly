@@ -17,6 +17,8 @@ const MARK_CLEARANCE_BARS = 3.6
 const MARKER_CLEARANCE_BARS = 0.9
 const LOUDEST_STRETCH = 0.25
 const RESTING_SHARE = 0.95 / (1 + LOUDEST_STRETCH)
+const SIDEWAYS_PIXELS = 3
+const TAP_DRIFT_PIXELS = 10
 const MARKER_LOOKS = { resting: '', held: 'scale-86', released: 'animate-release' }
 const MARKS_TOO_CLOSE_ON_PHONES = [0.5, 3]
 const KEY_STEPS: Record<string, number> = {
@@ -28,6 +30,14 @@ const KEY_STEPS: Record<string, number> = {
   PageUp: 1,
   Home: -PREVIEW_SECONDS,
   End: PREVIEW_SECONDS,
+}
+
+type Drag = {
+  startX: number
+  startY: number
+  offset: number
+  secondsBefore: number
+  isMoving: boolean
 }
 
 type WaveformProps = {
@@ -54,7 +64,7 @@ export function Waveform({
   const text = useText()
   const playhead = useRef<HTMLDivElement>(null)
   const bars = useRef<HTMLDivElement>(null)
-  const dragOffset = useRef<number>(null)
+  const drag = useRef<Drag>(null)
   const [grip, setGrip] = useState<keyof typeof MARKER_LOOKS>('resting')
   const barCount = heights.length
   const unlocked = positionOf(unlockedSeconds)
@@ -103,18 +113,51 @@ export function Waveform({
 
     event.currentTarget.setPointerCapture(event.pointerId)
     setGrip('held')
-    dragOffset.current = target - position
-    onMoveMarker(secondsAt(position + dragOffset.current))
-  }
+    drag.current = {
+      startX: event.clientX,
+      startY: event.clientY,
+      offset: target - position,
+      secondsBefore: markerSeconds,
+      isMoving: event.pointerType !== 'touch',
+    }
 
-  function drag(event: PointerEvent<HTMLDivElement>) {
-    if (dragOffset.current !== null) {
-      onMoveMarker(secondsAt(pointerPosition(event) + dragOffset.current))
+    if (drag.current.isMoving) {
+      moveMarkerTo(event, drag.current)
     }
   }
 
-  function stopDragging() {
-    dragOffset.current = null
+  function keepDragging(event: PointerEvent<HTMLDivElement>) {
+    if (drag.current) {
+      drag.current.isMoving ||= isSideways(event, drag.current)
+
+      if (drag.current.isMoving) {
+        moveMarkerTo(event, drag.current)
+      }
+    }
+  }
+
+  function finishDragging(event: PointerEvent<HTMLDivElement>) {
+    if (drag.current && !drag.current.isMoving && isSwipe(event, drag.current)) {
+      cancelDragging()
+    } else if (drag.current) {
+      moveMarkerTo(event, drag.current)
+      releaseMarker()
+    }
+  }
+
+  function cancelDragging() {
+    if (drag.current) {
+      onMoveMarker(drag.current.secondsBefore)
+      releaseMarker()
+    }
+  }
+
+  function moveMarkerTo(event: PointerEvent<HTMLDivElement>, { offset }: Drag) {
+    onMoveMarker(secondsAt(pointerPosition(event) + offset))
+  }
+
+  function releaseMarker() {
+    drag.current = null
     setGrip('released')
   }
 
@@ -141,14 +184,14 @@ export function Waveform({
     ? {}
     : {
         onPointerDown: startDragging,
-        onPointerMove: drag,
-        onPointerUp: stopDragging,
-        onPointerCancel: stopDragging,
+        onPointerMove: keepDragging,
+        onPointerUp: finishDragging,
+        onPointerCancel: cancelDragging,
         onKeyDown: moveWithKeys,
       }
 
   return (
-    <div className="relative mx-auto mt-7 mb-8.5 w-full max-w-220 max-sm:in-searching:hidden">
+    <div className="relative mx-auto mt-7 mb-8.5 w-full max-w-220 max-sm:in-searching:hidden sideways:mt-5 sideways:in-searching:hidden">
       <div
         role="slider"
         data-gliding-wave
@@ -159,7 +202,7 @@ export function Waveform({
         aria-valuemax={PREVIEW_SECONDS}
         aria-valuenow={markerSeconds}
         aria-valuetext={text.seconds(markerSeconds)}
-        className={`group relative h-22 touch-none outline-none select-none before:absolute before:-inset-x-2 before:-top-4 before:-bottom-8 ${isLocked ? '' : 'cursor-ew-resize'}`}
+        className={`group relative h-22 touch-pan-y sideways:h-16 outline-none select-none before:absolute before:-inset-x-2 before:-top-4 before:-bottom-8 ${isLocked ? '' : 'cursor-ew-resize'}`}
         {...interactions}
       >
         <div
@@ -242,6 +285,14 @@ function pointerPosition(event: PointerEvent<HTMLDivElement>): number {
   const { left, width } = event.currentTarget.getBoundingClientRect()
 
   return (event.clientX - left) / width
+}
+
+function isSideways({ clientX, clientY }: PointerEvent, { startX, startY }: Drag): boolean {
+  return Math.abs(clientX - startX) > Math.max(Math.abs(clientY - startY), SIDEWAYS_PIXELS)
+}
+
+function isSwipe({ clientY }: PointerEvent, { startY }: Drag): boolean {
+  return Math.abs(clientY - startY) > TAP_DRIFT_PIXELS
 }
 
 function percent(share: number): string {

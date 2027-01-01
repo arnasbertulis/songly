@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { expect, test, vi } from 'vitest'
+import { beforeEach, expect, test, vi } from 'vitest'
 import { makeSearchable } from '../songs/search'
 import { createTestSong } from '../testSong'
 import { SearchBox } from './SearchBox'
@@ -8,6 +8,12 @@ import { SearchBox } from './SearchBox'
 const songs = ['Laužo šviesa', 'Laužo dainos', 'Kitoks pasaulis'].map((title, index) =>
   createTestSong({ id: index + 1, title }),
 )
+
+function stubPointer(pointer: 'fine' | 'coarse') {
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === `(pointer: ${pointer})` }))
+}
+
+beforeEach(() => stubPointer('fine'))
 
 function renderSearch() {
   const onGuess = vi.fn()
@@ -49,6 +55,26 @@ test('says when nothing matches', async () => {
   const onGuess = renderSearch()
   await userEvent.type(screen.getByRole('combobox'), 'abba{Enter}')
 
-  expect(screen.getByText('No songs match that')).toBeVisible()
+  expect(screen.getByRole('status')).toHaveTextContent('No songs match that')
+  expect(screen.getByRole('combobox')).toHaveAttribute('aria-expanded', 'false')
+  expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
   expect(onGuess).not.toHaveBeenCalled()
+})
+
+test('the message about no results has a place to be announced in beforehand', () => {
+  renderSearch()
+
+  expect(screen.getByRole('status')).toBeEmptyDOMElement()
+})
+
+test('guessing closes the keyboard of a phone but keeps the focus on a computer', async () => {
+  renderSearch()
+  const search = screen.getByRole('combobox')
+  await userEvent.type(search, 'lauzo{Enter}')
+  expect(search).toHaveFocus()
+
+  stubPointer('coarse')
+  await userEvent.type(search, 'lauzo')
+  await userEvent.click(screen.getByRole('option', { name: /šviesa/ }))
+  expect(search).not.toHaveFocus()
 })

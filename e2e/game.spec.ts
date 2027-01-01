@@ -525,6 +525,7 @@ test('the marker can be dragged while the game slides in', async ({ page }) => {
     }),
   )
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeEnabled()
+  await slider.click({ trial: true })
   const box = await slider.boundingBox()
   await page.mouse.click((box?.x ?? 0) + (box?.width ?? 0) / 2, (box?.y ?? 0) + 20)
 
