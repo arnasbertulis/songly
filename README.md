@@ -3,7 +3,7 @@
 [![CI](https://github.com/arnasbertulis/songly/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/arnasbertulis/songly/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-a9e2bb)](LICENSE)
 
-Guess the song from a snippet as short as 0.1 seconds. The less you need to hear, the more points you get.
+Hear a split second of a song and guess what it is. The less you need to hear, the more points you get.
 
 **[Play now at songly.arnasbertulis.com](https://songly.arnasbertulis.com)**
 
