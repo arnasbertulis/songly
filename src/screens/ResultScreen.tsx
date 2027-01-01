@@ -14,6 +14,7 @@ type ResultScreenProps = {
   isLoading: boolean
   onNewGame: () => void
   onOpenMenu: () => void
+  notice?: string
 }
 
 export function ResultScreen({

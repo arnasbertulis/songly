@@ -41,6 +41,10 @@ type RoundPanelProps = {
   onAction: (action: GameAction) => void
   onNewGame: () => void
   onQuit: () => void
+  notice?: string
+  showHints?: boolean
+  onHintsSeen?: () => void
+  canHintArtist?: boolean
 }
 
 type WrongGuess = { title: string; isRepeated: boolean }
