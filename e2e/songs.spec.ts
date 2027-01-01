@@ -45,14 +45,18 @@ test('a song that starts with silence is played from its first sound', async ({ 
   await page.getByRole('button', { name: 'Play to 30s' }).click()
   await stop.click()
 
-  for (const secondsBack of [1, 3]) {
-    for (let step = 0; step < secondsBack; step++) {
-      await slider.press('PageDown')
-    }
-    await page.getByRole('button', { name: `Play from ${30 - secondsBack}s` }).click()
-    await expect(play).toBeVisible()
-    await expect(stop).toBeHidden()
+  // The sound now ends after 28 seconds, so a marker behind that starts again from the beginning.
+  await slider.press('PageDown')
+  await page.getByRole('button', { name: 'Play from 29s' }).click()
+  await page.waitForTimeout(500)
+  await stop.click()
+
+  for (let step = 0; step < 3; step++) {
+    await slider.press('PageDown')
   }
+  await page.getByRole('button', { name: 'Play from 27s' }).click()
+  await expect(play).toBeVisible()
+  await expect(stop).toBeHidden()
 })
 
 test('a song lookup without an answer ends with a message', async ({ page }) => {

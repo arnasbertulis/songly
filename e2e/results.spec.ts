@@ -83,6 +83,17 @@ function luminance(colour: number[]): number {
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue
 }
 
+/** Where the page layout puts an element, whatever an animation does to it. */
+function distanceFromTop(element: Element): number {
+  let distance = 0
+
+  for (let part: Element | null = element; part instanceof HTMLElement; part = part.offsetParent) {
+    distance += part.offsetTop
+  }
+
+  return distance
+}
+
 for (const { theme, background } of [
   { theme: 'dark', background: 'rgb(11, 12, 17)' },
   { theme: 'light', background: 'rgb(252, 252, 254)' },
@@ -158,13 +169,14 @@ test('the bars fill one after another while the score counts up', async ({ page 
   expect(delays).toEqual(['0s', '0.08s', '0.16s', '0.24s', '0.32s'])
 
   const comment = page.getByText('New high score, 9,000 more than before')
-  const top = (await comment.boundingBox())?.y
+  const placeOnPage = () => comment.evaluate(distanceFromTop)
+  const place = await placeOnPage()
   await expect(page.getByText('10,000', { exact: true })).toHaveCount(2)
   const shown = await page.evaluate(() => (window as unknown as { shown: string[] }).shown)
   expect(shown[0]).toBe('0')
   expect(new Set(shown).size).toBeGreaterThan(3)
   await expect(comment).toHaveCSS('opacity', '1')
-  await expect.poll(async () => (await comment.boundingBox())?.y).toBeCloseTo(top ?? 0, -1)
+  expect(await placeOnPage()).toBe(place)
 })
 
 test('with reduced motion the final score is there at once', async ({ page }) => {
