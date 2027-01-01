@@ -1,10 +1,16 @@
+import { useEffect, useId, useRef } from 'react'
 import { totalPoints, type Game } from '../game/game'
 import { MAX_SONG_POINTS } from '../game/scoring'
 import { SONGS_PER_GAME } from '../songs/pickSongs'
 import { useText } from '../text/text'
 import { Button } from '../ui/Button'
 import { Cover } from '../ui/Cover'
+import { CountUp } from '../ui/CountUp'
 import { Header, type HeaderControls } from '../ui/Header'
+import { usePressPause } from '../ui/usePressPause'
+
+const FILL_MS = 500
+const STAGGER_MS = 80
 
 type ResultScreenProps = {
   headerControls: HeaderControls
@@ -25,21 +31,38 @@ export function ResultScreen({
   isLoading,
   onNewGame,
   onOpenMenu,
+  notice,
 }: ResultScreenProps) {
   const text = useText()
   const total = totalPoints(game)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const commentId = useId()
+  const { isPaused } = usePressPause()
+  const fillDelay = (index: number) => Math.min(index, SONGS_PER_GAME - 1) * STAGGER_MS
+  const countingMs = fillDelay(game.rounds.length - 1) + FILL_MS
   const guessedCount = game.rounds.filter(({ outcome }) => outcome === 'guessed').length
 
-  function comment(): string {
+  useEffect(() => {
+    document.documentElement.scrollTop = 0
+    heading.current?.focus()
+  }, [])
+
+  function comments(): string[] {
     if (game.isEndless) {
-      return text.guessedCount(guessedCount, game.rounds.length)
+      return [text.guessedCount(guessedCount, game.rounds.length), text.unrankedEndless]
     }
 
     if (!isRanked) {
-      return text.unrankedGame
+      return [text.unrankedGame]
     }
 
-    return total > previousHighScore ? text.newHighScore : text.highScoreToBeat(previousHighScore)
+    if (total > previousHighScore) {
+      return [
+        previousHighScore > 0 ? text.newHighScoreBy(total - previousHighScore) : text.newHighScore,
+      ]
+    }
+
+    return previousHighScore > 0 ? [text.highScoreToBeat(previousHighScore)] : []
   }
 
   return (
@@ -47,11 +70,28 @@ export function ResultScreen({
       <Header {...headerControls} onOpenMenu={onOpenMenu} />
       <main className="mx-auto grid w-full max-w-2xl flex-1 grid-cols-1 content-center gap-8 px-5 pt-2 pb-10 short:gap-4 short:pt-0 short:pb-4">
         <div className="order-first animate-pop text-center">
-          <h1 className="text-lg text-soft sm:text-xl">{text.finalScore}</h1>
-          <p className="text-7xl font-semibold tracking-tight tabular-nums sm:text-8xl short:text-6xl">
-            {text.number(total)}
-          </p>
-          <p className="mt-2 text-lg sm:text-xl short:mt-1">{comment()}</p>
+          <h1
+            ref={heading}
+            tabIndex={-1}
+            aria-describedby={commentId}
+            className="grid outline-none"
+          >
+            <span className="text-lg text-soft sm:text-xl">{text.finalScore}</span>{' '}
+            <span className="text-7xl font-semibold tracking-tight tabular-nums sm:text-8xl short:text-6xl">
+              <CountUp value={total} durationMs={countingMs} />
+            </span>
+          </h1>
+          <div
+            id={commentId}
+            className="mt-2 animate-appear text-lg text-balance sm:text-xl short:mt-1"
+            style={{ animationDelay: `${countingMs}ms` }}
+          >
+            {comments().map((comment) => (
+              <p key={comment} className="not-first:text-base not-first:text-soft">
+                {comment}
+              </p>
+            ))}
+          </div>
         </div>
         <ol className="grid grid-cols-1 gap-4 text-lg short:gap-2">
           {game.rounds.map(({ song, points, outcome, unlockedSeconds }, index) => (
@@ -71,10 +111,16 @@ export function ResultScreen({
                     {outcome === 'guessed' && `, ${text.preciseSeconds(unlockedSeconds)}`}
                   </span>
                 </div>
-                <div aria-hidden className="mt-1.5 h-2 overflow-hidden rounded-full bg-line">
+                <div
+                  aria-hidden
+                  className="mt-1.5 h-2 overflow-hidden rounded-full bg-line forced-colors:border forced-colors:bg-canvas"
+                >
                   <div
-                    className="waiting-bar h-full rounded-full"
-                    style={{ width: `${(points / MAX_SONG_POINTS) * 100}%` }}
+                    className="waiting-bar h-full animate-fill rounded-full"
+                    style={{
+                      width: `${(points / MAX_SONG_POINTS) * 100}%`,
+                      animationDelay: `${fillDelay(index)}ms`,
+                    }}
                   />
                 </div>
               </div>
@@ -82,9 +128,14 @@ export function ResultScreen({
           ))}
         </ol>
         <div
-          className={`flex flex-wrap justify-center gap-3 text-lg ${game.rounds.length > SONGS_PER_GAME ? 'order-first' : ''}`}
+          className={`flex flex-wrap justify-center gap-3 text-lg sideways:order-first ${game.rounds.length > SONGS_PER_GAME ? 'order-first' : ''} ${isPaused ? 'pointer-events-none' : ''}`}
         >
-          <Button look="main" disabled={isLoading} onClick={onNewGame}>
+          {notice && (
+            <p role="alert" className="w-full text-center">
+              {notice}
+            </p>
+          )}
+          <Button look="main" aria-disabled={isLoading} onClick={isLoading ? undefined : onNewGame}>
             {isLoading ? text.loadingSongs : text.newGame}
           </Button>
           <Button onClick={onOpenMenu}>{text.menu}</Button>
