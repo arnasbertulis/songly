@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { SONGS_PER_GAME } from '../src/songs/pickSongs'
 import { fakeApple } from './fakeApple'
 
 const APPLE_LOOKUP = 'https://itunes.apple.com/lookup**'
@@ -82,7 +83,6 @@ test('Escape closes a panel at once', async ({ page }) => {
 })
 
 test('an answer card that waits for more songs cannot be closed for good', async ({ page }) => {
-  test.slow()
   await fakeApple(page)
   await page.goto('/')
   await page.getByText('Endless', { exact: true }).click()
@@ -92,18 +92,14 @@ test('an answer card that waits for more songs cannot be closed for good', async
 
   const card = page.getByRole('dialog')
   const tryAgain = card.getByRole('button', { name: 'Try again' })
-  const next = card.getByRole('button', { name: 'Next song' })
+  const skip = page.getByRole('button', { name: 'Skip song' })
 
-  await expect(async () => {
-    await page.getByRole('button', { name: 'Skip song' }).click({ timeout: 1000 })
-    await expect(tryAgain.or(next)).toBeVisible({ timeout: 1000 })
-
-    if (await next.isVisible()) {
-      await next.click({ timeout: 2000 })
-    }
-
-    await expect(tryAgain).toBeVisible({ timeout: 300 })
-  }).toPass({ intervals: [0], timeout: 60_000 })
+  for (let song = 1; song < SONGS_PER_GAME; song++) {
+    await skip.click()
+    await card.getByRole('button', { name: 'Next song' }).click()
+  }
+  await skip.click()
+  await expect(tryAgain).toBeVisible()
 
   for (let press = 0; press < 10; press++) {
     await page.keyboard.press('Escape')
