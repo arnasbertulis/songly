@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { isFiltering } from '../songs/artistFilter'
 import { MODES, type Mode } from '../songs/catalogues'
 import { GAME_LENGTHS, type GameOptions } from '../storage/gameOptions'
@@ -8,7 +8,9 @@ import { useText } from '../text/text'
 import { ArtistsPanel } from '../ui/ArtistsPanel'
 import { DifficultyChoice } from '../ui/DifficultyChoice'
 import { Header, type HeaderControls } from '../ui/Header'
+import { ChevronIcon } from '../ui/icons'
 import { ModeLane } from '../ui/ModeLane'
+import { usePressPause } from '../ui/usePressPause'
 import { WordChoice } from '../ui/WordChoice'
 
 export type StartProblem = 'offline' | 'noSongs'
@@ -38,10 +40,17 @@ export function StartScreen({
   gameOptions,
   onChangeGameOptions,
   onStart,
+  onChoosingArtists,
+  isReturning = false,
+  previousBest,
 }: StartScreenProps) {
   const text = useText()
+  const suddenDeathRuleId = useId()
+  const { isPaused } = usePressPause()
+  const ignoresPresses = isReturning && isPaused
   const [isChoosingArtists, setIsChoosingArtists] = useState(false)
   const { length, endlessDifficulties, artists } = gameOptions
+  const isNewPlayer = MODES.every((mode) => highScores[mode] === 0)
   const hasArtistFilter = MODES.some((mode) => isFiltering(artists[mode]))
 
   function notesFor(mode: Mode): string[] {
@@ -57,11 +66,17 @@ export function StartScreen({
     ]
   }
 
+  function chooseArtists(isOpen: boolean) {
+    setIsChoosingArtists(isOpen)
+    onChoosingArtists?.(isOpen)
+  }
+
   return (
     <>
       <Header {...headerControls} />
-      <main className="mx-auto grid w-full max-w-5xl flex-1 content-center gap-10 px-5 pt-2 pb-16 sm:gap-12 short:gap-8 short:pb-8">
+      <main className="mx-auto grid w-full max-w-5xl flex-1 grid-cols-1 content-center gap-10 px-5 pt-2 pb-16 sm:gap-12 short:gap-8 short:pb-8">
         <h1 className="sr-only">Songly</h1>
+        {isNewPlayer && <p className="text-lg text-balance text-soft sm:text-xl">{text.intro}</p>}
         {MODES.map((mode) => (
           <ModeLane
             key={mode}
@@ -69,53 +84,67 @@ export function StartScreen({
             name={text.modes[mode]}
             notes={notesFor(mode)}
             highScore={highScores[mode]}
+            previousBest={previousBest?.mode === mode ? previousBest.score : undefined}
             isChosen={mode === settings.mode}
             isDisabled={isLoading}
-            onStart={() => onStart(mode)}
+            onStart={() => !ignoresPresses && onStart(mode)}
           />
         ))}
         <div className="grid gap-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 text-2xl sm:text-3xl">
-            <fieldset>
-              <legend className="sr-only">{text.gameLength}</legend>
-              <div className="flex gap-5 sm:gap-7">
-                {GAME_LENGTHS.map((option) => (
-                  <WordChoice
-                    key={option}
-                    type="radio"
-                    name="length"
-                    checked={option === length}
-                    onChange={() => onChangeGameOptions({ length: option })}
-                  >
-                    {text.gameLengths[option]}
-                  </WordChoice>
-                ))}
-              </div>
-            </fieldset>
-            <span data-accent="impossible">
-              <WordChoice
-                type="switch"
-                className="has-checked:text-accent-deep"
-                checked={settings.suddenDeath}
-                onChange={(suddenDeath) => onChangeSettings({ suddenDeath })}
+          <fieldset
+            disabled={isLoading}
+            className={`-my-2 transition-opacity disabled:pointer-events-none disabled:opacity-50 ${ignoresPresses ? 'pointer-events-none' : ''}`}
+          >
+            <div className="-mx-2 flex flex-wrap items-baseline justify-between gap-x-4 text-2xl sm:text-3xl">
+              <fieldset>
+                <legend className="sr-only">{text.gameLength}</legend>
+                <div className="flex gap-1 sm:gap-3">
+                  {GAME_LENGTHS.map((option) => (
+                    <WordChoice
+                      key={option}
+                      type="radio"
+                      name="length"
+                      checked={option === length}
+                      onChange={() => onChangeGameOptions({ length: option })}
+                    >
+                      {text.gameLengths[option]}
+                    </WordChoice>
+                  ))}
+                </div>
+              </fieldset>
+              <span data-accent="impossible">
+                <WordChoice
+                  type="switch"
+                  className="has-checked:text-accent-deep"
+                  describedBy={suddenDeathRuleId}
+                  checked={settings.suddenDeath}
+                  onChange={(suddenDeath) => onChangeSettings({ suddenDeath })}
+                >
+                  {text.suddenDeath}
+                </WordChoice>
+              </span>
+              <button
+                type="button"
+                className="flex items-center gap-1 rounded-xl px-2 py-2 font-medium tracking-tight text-soft -outline-offset-1 transition-colors select-none hover:text-ink"
+                onClick={() => chooseArtists(true)}
               >
-                {text.suddenDeath}
-              </WordChoice>
-            </span>
-            <button
-              type="button"
-              className="rounded-lg font-medium tracking-tight outline-offset-4 select-none"
-              onClick={() => setIsChoosingArtists(true)}
+                {hasArtistFilter ? text.chosenArtists : text.allArtists}
+                <ChevronIcon />
+              </button>
+            </div>
+            {length === 'endless' && (
+              <DifficultyChoice
+                chosen={endlessDifficulties}
+                onChange={(chosen) => onChangeGameOptions({ endlessDifficulties: chosen })}
+              />
+            )}
+            <p
+              id={suddenDeathRuleId}
+              className={`text-lg text-balance text-soft ${settings.suddenDeath ? '' : 'invisible'}`}
             >
-              {hasArtistFilter ? text.chosenArtists : text.allArtists}
-            </button>
-          </div>
-          {length === 'endless' && (
-            <DifficultyChoice
-              chosen={endlessDifficulties}
-              onChange={(chosen) => onChangeGameOptions({ endlessDifficulties: chosen })}
-            />
-          )}
+              {text.suddenDeathRule}
+            </p>
+          </fieldset>
           {problem && (
             <p role="alert" className="text-lg">
               {problem === 'noSongs' ? text.noMatchingSongs : text.songsFailed}
@@ -128,7 +157,7 @@ export function StartScreen({
           initialMode={settings.mode}
           filters={artists}
           onChange={(filters) => onChangeGameOptions({ artists: filters })}
-          onClose={() => setIsChoosingArtists(false)}
+          onClose={() => chooseArtists(false)}
         />
       )}
     </>

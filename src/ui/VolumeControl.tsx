@@ -30,7 +30,7 @@ export function VolumeControl({ volume, onChange }: VolumeControlProps) {
   return (
     <div className="relative" onBlur={closeWhenFocusLeaves} onKeyDown={closeWithEscape}>
       {isOpen && (
-        <div className="absolute top-full left-0 z-20 grid h-32 w-11 rounded-full bg-raised py-4 ring-2 ring-line ring-inset">
+        <div className="absolute top-full left-0 z-20 grid h-32 w-11 rounded-full bg-raised py-4 ring-2 ring-line ring-inset has-focus-visible:outline-3 has-focus-visible:-outline-offset-3 has-focus-visible:outline-ink">
           <input
             type="range"
             autoFocus
@@ -41,7 +41,7 @@ export function VolumeControl({ volume, onChange }: VolumeControlProps) {
             step={0.05}
             value={volume}
             onChange={(event) => onChange(event.target.valueAsNumber)}
-            className="volume-slider size-full min-h-0 rounded-full"
+            className="volume-slider size-full min-h-0 outline-none"
             style={{ '--level': percent } as CSSProperties}
           />
         </div>
