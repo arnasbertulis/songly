@@ -26,15 +26,21 @@ export function isGameOptions(value: unknown): value is GameOptions {
   const { length, endlessDifficulties, artists } = value as Partial<GameOptions>
   return (
     GAME_LENGTHS.includes(length as GameLength) &&
-    Array.isArray(endlessDifficulties) &&
-    endlessDifficulties.length > 0 &&
-    endlessDifficulties.every((difficulty) => DIFFICULTIES.includes(difficulty)) &&
+    isDifficulties(endlessDifficulties) &&
     isArtistFilter(artists?.global) &&
     isArtistFilter(artists?.lithuanian)
   )
 }
 
-function isArtistFilter(filter: ArtistFilter | undefined): boolean {
+export function isDifficulties(value: unknown): value is Difficulty[] {
+  return (
+    Array.isArray(value) &&
+    value.length > 0 &&
+    value.every((difficulty: Difficulty) => DIFFICULTIES.includes(difficulty))
+  )
+}
+
+export function isArtistFilter(filter: ArtistFilter | undefined): boolean {
   return (
     filter !== undefined &&
     ARTIST_RULES.includes(filter.rule) &&

@@ -19,6 +19,8 @@ import { LeaveDialog } from '../ui/LeaveDialog'
 import { SetList } from '../ui/SetList'
 import { RoundPanel } from './RoundPanel'
 
+export type LeavingTo = 'menu' | 'results'
+
 type GameScreenProps = {
   headerControls: HeaderControls
   game: Game
@@ -29,8 +31,15 @@ type GameScreenProps = {
   increment: number
   isLoading: boolean
   isLoadingMore: boolean
+  notice: string | undefined
+  showHints: boolean
+  canHintArtist: boolean
+  leavingTo: LeavingTo | undefined
+  onHintsSeen: () => void
   onAction: (action: GameAction) => void
   onNewGame: () => void
+  onLeave: (leavingTo: LeavingTo) => void
+  onStay: () => void
   onQuit: () => void
 }
 
@@ -44,13 +53,19 @@ export function GameScreen({
   increment,
   isLoading,
   isLoadingMore,
+  notice,
+  showHints,
+  canHintArtist,
+  leavingTo,
+  onHintsSeen,
   onAction,
   onNewGame,
+  onLeave,
+  onStay,
   onQuit,
 }: GameScreenProps) {
   const text = useText()
   const [searchableSongs] = useState(() => makeSearchable(catalogue))
-  const [leaving, setLeaving] = useState<'menu' | 'results'>()
   const { isEndless, roundIndex } = game
   const round = currentRound(game)
   const preview = previewOf(round.song, previews)
@@ -64,8 +79,8 @@ export function GameScreen({
     }
   }, [loadAudio, nextAudioUrl])
 
-  function leave() {
-    if (leaving === 'results' && finishedRounds(game).length > 0) {
+  function confirmLeaving() {
+    if (leavingTo === 'results' && finishedRounds(game).length > 0) {
       onAction({ type: 'finish' })
     } else {
       onQuit()
@@ -74,7 +89,7 @@ export function GameScreen({
 
   return (
     <>
-      <Header {...headerControls} onOpenMenu={() => setLeaving('menu')}>
+      <Header {...headerControls} onOpenMenu={() => onLeave('menu')}>
         <span className="font-medium whitespace-nowrap tabular-nums sm:mr-2 sm:text-lg">
           {isEndless && (
             <span aria-hidden className="sm:hidden">
@@ -88,7 +103,7 @@ export function GameScreen({
         <Button
           look="quiet"
           className="px-2! py-2! whitespace-nowrap sm:px-3!"
-          onClick={() => setLeaving(isEndless ? 'results' : 'menu')}
+          onClick={() => onLeave(isEndless ? 'results' : 'menu')}
         >
           {isEndless ? text.endGame : text.quit}
         </Button>
@@ -110,18 +125,22 @@ export function GameScreen({
           player={player}
           loadAudio={loadAudio}
           songs={searchableSongs}
+          notice={notice}
+          showHints={showHints}
+          canHintArtist={canHintArtist}
+          onHintsSeen={onHintsSeen}
           onAction={onAction}
           onNewGame={onNewGame}
           onQuit={onQuit}
         />
       </main>
-      {leaving && (
+      {leavingTo && (
         <LeaveDialog
-          title={leaving === 'results' ? text.endGameQuestion : text.quitQuestion}
-          warning={leaving === 'results' ? text.endGameWarning : text.quitWarning}
-          leaveLabel={leaving === 'results' ? text.endGame : text.quit}
-          onLeave={leave}
-          onStay={() => setLeaving(undefined)}
+          title={leavingTo === 'results' ? text.endGameQuestion : text.quitQuestion}
+          warning={leavingTo === 'results' ? text.endGameWarning : text.quitWarning}
+          leaveLabel={leavingTo === 'results' ? text.endGame : text.quit}
+          onLeave={confirmLeaving}
+          onStay={onStay}
         />
       )}
     </>
