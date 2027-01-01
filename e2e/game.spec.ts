@@ -540,8 +540,17 @@ test('the sound device is awake before the first play', async ({ page }) => {
         super.start(when, offset, duration)
       }
     }
+    window.AudioContext = class extends AudioContext {
+      constructor(options?: AudioContextOptions) {
+        super(options)
+        Object.assign(window, { soundDevice: this })
+      }
+    }
   })
   await startLithuanianGame(page)
+  await page.waitForFunction(
+    () => (window as unknown as { soundDevice?: AudioContext }).soundDevice?.state === 'running',
+  )
   await page.getByRole('button', { name: 'Play', exact: true }).click()
 
   await expect(page.locator('html')).toHaveAttribute('data-first-sound', 'running true')
