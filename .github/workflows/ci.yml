@@ -74,6 +74,9 @@ jobs:
     needs: [check, browser, image]
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    environment:
+      name: production
+      url: https://songly.arnasbertulis.com
     steps:
       - name: Deploy
         env:
