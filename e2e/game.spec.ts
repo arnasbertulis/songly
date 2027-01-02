@@ -46,6 +46,7 @@ test('guessing every song at once scores 50,000 and saves the high score', async
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 
   await page.reload()
+  await page.getByRole('button', { name: 'Menu', exact: true }).click()
   await expect(page.getByText('Best 50,000')).toBeVisible()
 })
 
@@ -287,7 +288,7 @@ test('the volume slider changes the sound and is remembered', async ({ page }) =
   await expect(slider).toBeHidden()
   await expect.poll(loudness).toBeCloseTo(0.25, 2)
 
-  await startLithuanianGame(page)
+  await page.reload()
   await button.click()
   await expect(slider).toHaveValue('0.5')
   await page.keyboard.press('Escape')
@@ -423,6 +424,8 @@ test('a game can be limited to chosen artists', async ({ page }) => {
   ).toEqual(new Set(['Foje']))
 
   await page.reload()
+  await page.getByRole('button', { name: 'Quit' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Quit' }).click()
   await expect(page.getByText('Only 1 artist', { exact: true })).toBeVisible()
 })
 
@@ -487,7 +490,9 @@ test('a cover comes from another server when the first one does not answer', asy
       page
         .getByRole('dialog')
         .locator('img')
-        .evaluate((cover: HTMLImageElement) => cover.naturalWidth),
+        .evaluateAll((covers: HTMLImageElement[]) =>
+          Math.max(...covers.map(({ naturalWidth }) => naturalWidth)),
+        ),
     )
     .toBeGreaterThan(0)
 })
@@ -523,6 +528,7 @@ test('the marker can be dragged while the game slides in', async ({ page }) => {
     }),
   )
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeEnabled()
+  await slider.click({ trial: true })
   const box = await slider.boundingBox()
   await page.mouse.click((box?.x ?? 0) + (box?.width ?? 0) / 2, (box?.y ?? 0) + 20)
 
@@ -537,8 +543,17 @@ test('the sound device is awake before the first play', async ({ page }) => {
         super.start(when, offset, duration)
       }
     }
+    window.AudioContext = class extends AudioContext {
+      constructor(options?: AudioContextOptions) {
+        super(options)
+        Object.assign(window, { soundDevice: this })
+      }
+    }
   })
   await startLithuanianGame(page)
+  await page.waitForFunction(
+    () => (window as unknown as { soundDevice?: AudioContext }).soundDevice?.state === 'running',
+  )
   await page.getByRole('button', { name: 'Play', exact: true }).click()
 
   await expect(page.locator('html')).toHaveAttribute('data-first-sound', 'running true')

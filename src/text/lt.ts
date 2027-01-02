@@ -18,6 +18,16 @@ function points(value: number): string {
   return `${wholeNumber.format(value)} ${words[plural.select(value)] ?? 'taškų'}`
 }
 
+function pointsAsObject(value: number): string {
+  const words: Partial<Record<Intl.LDMLPluralRule, string>> = { one: 'tašką', few: 'taškus' }
+
+  return `${wholeNumber.format(value)} ${words[plural.select(value)] ?? 'taškų'}`
+}
+
+function pointsLost(lost: number): string {
+  return lost === 0 ? 'Taškų neprarandi.' : `Prarandi ${pointsAsObject(lost)}.`
+}
+
 function songCount(value: number): string {
   const words: Partial<Record<Intl.LDMLPluralRule, string>> = { one: 'daina', few: 'dainos' }
 
@@ -49,6 +59,7 @@ export const lt: Text = {
   },
   modes: { global: 'Pasaulio', lithuanian: 'Lietuviškos' },
   themes: { light: 'Šviesi', dark: 'Tamsi' },
+  intro: 'Išgirsk dainos akimirką ir atspėk, kokia tai daina.',
   songChoice: 'Dainos',
   gameLength: 'Žaidimo trukmė',
   gameLengths: { five: '5 dainos', endless: 'Begalinis' },
@@ -62,13 +73,17 @@ export const lt: Text = {
   chosenArtists: 'Atrinkti atlikėjai',
   findArtist: 'Ieškok atlikėjo',
   noArtists: 'Tokių atlikėjų nėra',
+  noChosenArtists: 'Atlikėjų dar nepasirinkai, todėl gros visų dainos.',
+  artistsFailed: 'Nepavyko įkelti atlikėjų.',
   removeArtist: (name) => `Pašalinti: ${name}`,
   songCount,
   songNumber: (value) => `Daina Nr. ${wholeNumber.format(value)}`,
   highScore: (value) => `Rekordas ${wholeNumber.format(value)}`,
   suddenDeath: 'Staigi mirtis',
+  suddenDeathRule: 'Pasidavus bent kartą, žaidimas baigiasi.',
   loadingSongs: 'Ieškome dainų…',
   songsFailed: 'Nepavyko įkelti dainų. Patikrink interneto ryšį ir bandyk dar kartą.',
+  moreSongsFailed: 'Nepavyko įkelti daugiau dainų. Patikrink interneto ryšį ir bandyk dar kartą.',
   noMatchingSongs: 'Tokių dainų nėra. Pasirink daugiau atlikėjų arba sunkumo lygių.',
   settings: 'Nustatymai',
   theme: 'Išvaizda',
@@ -96,12 +111,20 @@ export const lt: Text = {
   loadingAudio: 'Įkeliame dainą…',
   audioFailed: 'Nepavyko įkelti šios dainos.',
   tryAgain: 'Bandyti dar kartą',
+  firstPlayHint: (value) => `Spausk „Groti“ ir išgirsk pirmas ${seconds(value)}.`,
+  guessHint: 'Atpažinai? Įrašyk spėjimą. Jei ne, atrakink daugiau už taškus.',
+  cost: (value) => `−${wholeNumber.format(value)}`,
+  unlockMore: (value, cost) =>
+    `+${seconds(value)}, ${cost === 0 ? 'nemokamai' : `kainuoja ${pointsAsObject(cost)}`}`,
   worthNow: (value) => `${points(value)}, jei atspėsi dabar`,
   worthAfterPlaying: (value) => `${points(value)}, jei tiek pasiklausysi`,
   search: 'Spėk pagal dainą arba atlikėją',
   noResults: 'Tokių dainų nėra',
-  wrongGuess: (title, penalty) => `Ne „${title}“. Prarandi ${points(penalty)}.`,
+  wrongGuess: (title, lost) => `Ne „${title}“. ${pointsLost(lost)}`,
+  rightArtist: (lost) => `Atlikėjas tas pats, bet daina kita. ${pointsLost(lost)}`,
   repeatedGuess: (title) => `„${title}“ jau spėta. Taškų neprarandi.`,
+  howItWasGuessed: (heard, wrongGuesses) =>
+    `Išklausyta ${hundredths.format(heard)} s${wrongGuesses === 0 ? '' : `, klaidingų spėjimų: ${wholeNumber.format(wrongGuesses)}`}`,
   skipped: 'Praleista',
   lost: 'Žaidimas baigtas',
   listen: 'Klausyk „Apple Music“',
@@ -113,6 +136,8 @@ export const lt: Text = {
   guessedCount: (guessed, total) =>
     `Atspėta dainų: ${wholeNumber.format(guessed)} iš ${wholeNumber.format(total)}`,
   unrankedGame: 'Rekordai skaičiuojami tik žaidžiant su visais atlikėjais.',
+  unrankedEndless: 'Rekordai skaičiuojami tik žaidžiant 5 dainas.',
   newHighScore: 'Naujas rekordas',
+  newHighScoreBy: (value) => `Naujas rekordas, ${wholeNumber.format(value)} daugiau nei anksčiau`,
   highScoreToBeat: (value) => `Tavo rekordas – ${wholeNumber.format(value)}`,
 }

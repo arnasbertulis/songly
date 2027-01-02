@@ -20,8 +20,8 @@ export function SetList({ game, onVisit }: SetListProps) {
   useEffect(() => currentSlot.current?.focus(), [roundIndex])
 
   return (
-    <div className="h-10 max-sm:in-searching:hidden sm:h-14">
-      <ol className="z-10 -mx-1 flex justify-center text-sm max-sm:lang-lt:text-xs sm:text-base wide:absolute wide:top-3.25 wide:left-1/2 wide:-translate-x-1/2">
+    <div className="h-10 max-sm:in-searching:hidden sm:h-14 sideways:h-10">
+      <ol className="group/songs z-10 -mx-1 flex justify-center text-sm max-sm:lang-lt:text-xs max-[19rem]:text-[3.5vw]! sm:text-base wide:absolute wide:top-3.25 wide:left-1/2 wide:-translate-x-1/2">
         {visibleRounds.map((round, slot) => {
           const index = firstIndex + slot
           const isCurrent = index === roundIndex
@@ -29,9 +29,10 @@ export function SetList({ game, onVisit }: SetListProps) {
 
           return (
             <li
-              key={round.song.id}
+              key={index}
               ref={isCurrent ? currentSlot : undefined}
               data-accent={round.song.difficulty}
+              data-finished={isFinished || undefined}
               tabIndex={isFinished ? 0 : -1}
               className="group relative w-1/5 rounded-lg sm:w-25"
             >
@@ -77,7 +78,11 @@ function UpcomingSong({ round, isCurrent, songNumber, onVisit }: UpcomingSongPro
         {text.difficulties[round.song.difficulty]}
       </span>
       {songNumber && (
-        <span className={`absolute tabular-nums ${NOTE}`}>{text.songNumber(songNumber)}</span>
+        <span
+          className={`absolute tabular-nums group-has-[[data-finished]:is(:hover,:focus)]/songs:invisible ${NOTE}`}
+        >
+          {text.songNumber(songNumber)}
+        </span>
       )}
     </button>
   )

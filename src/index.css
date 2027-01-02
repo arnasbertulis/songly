@@ -3,6 +3,7 @@
 
 @custom-variant short (@media (max-height: 50rem));
 @custom-variant shorter (@media (max-height: 42rem));
+@custom-variant sideways (@media (min-width: 40rem) and (max-height: 36rem));
 @custom-variant tall (@media (min-height: 43.5rem));
 @custom-variant taller (@media (min-height: 47rem));
 @custom-variant tallest (@media (min-height: 51rem));
@@ -40,6 +41,8 @@
   --animate-release: release 0.35s ease-out;
   --animate-slide-in: slide-in 0.3s cubic-bezier(0.3, 0.9, 0.3, 1);
   --animate-pop: pop 0.4s cubic-bezier(0.2, 1.4, 0.4, 1);
+  --animate-fill: fill 0.5s cubic-bezier(0.3, 0.9, 0.3, 1) backwards;
+  --animate-appear: appear 0.2s ease-out backwards;
 }
 
 @theme inline {
@@ -61,14 +64,16 @@
   --raised: #ffffff;
   --ink: #23263a;
   --soft: #545971;
-  --dim: #8d91a6;
+  --dim: #6e7288;
   --line: #d5d8e6;
   --dot: #b4b9ce;
   --field: #f0f2f8;
   --field-active: #e9ebf4;
   --edge-depth: 0.27;
+  --edge-lightest: 0.54;
   --edge-richness: 1.35;
   --bar-depth: 0.05;
+  --bar-lightest: 0.64;
   --bar-richness: 1.3;
   --bar-opacity: 1;
   --bar-glow-richness: 1.1;
@@ -82,14 +87,16 @@
   --raised: #13151c;
   --ink: #eceef5;
   --soft: #a3a8bb;
-  --dim: #62667a;
+  --dim: #777b91;
   --line: #282b38;
   --dot: #4b5167;
   --field: #161922;
   --field-active: #1d202b;
   --edge-depth: 0;
+  --edge-lightest: 1;
   --edge-richness: 1;
   --bar-depth: 0;
+  --bar-lightest: 1;
   --bar-richness: 1;
   --bar-glow-richness: 1;
   --bar-opacity: 0.88;
@@ -100,7 +107,8 @@
 
 [data-accent] {
   --accent-deep: oklch(
-    from var(--accent) calc(l - var(--edge-depth)) calc(c * var(--edge-richness)) h
+    from var(--accent) min(l - var(--edge-depth), var(--edge-lightest))
+      calc(c * var(--edge-richness)) h
   );
   transition:
     --accent 0.9s ease,
@@ -154,7 +162,9 @@
 }
 
 @utility flowing-bar {
-  background: oklch(from var(--accent) calc(l - var(--bar-depth)) calc(c* var(--bar-richness)) h);
+  background: oklch(
+    from var(--accent) min(l - var(--bar-depth), var(--bar-lightest)) calc(c* var(--bar-richness)) h
+  );
   opacity: var(--bar-opacity);
   animation: flow 2.4s ease-in-out infinite;
   animation-delay: calc(var(--bar) * -70ms);
@@ -172,12 +182,17 @@
 }
 
 @utility waiting-bar {
-  background: oklch(from var(--accent) calc(l - var(--bar-depth)) calc(c* var(--bar-richness)) h);
+  background: oklch(
+    from var(--accent) min(l - var(--bar-depth), var(--bar-lightest)) calc(c* var(--bar-richness)) h
+  );
   opacity: var(--bar-opacity);
 }
 
 @utility bright-bar {
-  background: oklch(from var(--accent) calc(l + var(--glow-lift)) calc(c* var(--glow-richness)) h);
+  background: oklch(
+    from var(--accent) min(l + var(--glow-lift), var(--bar-lightest)) calc(c* var(--glow-richness))
+      h
+  );
   opacity: 1;
 }
 
@@ -198,8 +213,9 @@
 @utility turning-line {
   background: linear-gradient(
     var(--turn),
-    oklch(from var(--accent) calc(l - var(--bar-depth)) calc(c* 1.35) h) 15%,
-    oklch(from var(--accent-glow) calc(l - var(--bar-depth)) calc(c* 1.15) h) 85%
+    oklch(from var(--accent) min(l - var(--bar-depth), var(--bar-lightest)) calc(c* 1.35) h) 15%,
+    oklch(from var(--accent-glow) min(l - var(--bar-depth), var(--bar-lightest)) calc(c* 1.15) h)
+      85%
   );
   animation: turn 3s linear infinite;
 }
@@ -258,7 +274,8 @@
 @keyframes flow {
   50% {
     background: oklch(
-      from var(--accent-glow) calc(l - var(--bar-depth)) calc(c * var(--bar-glow-richness)) h
+      from var(--accent-glow) min(l - var(--bar-depth), var(--bar-lightest))
+        calc(c * var(--bar-glow-richness)) h
     );
   }
 }
@@ -304,11 +321,85 @@
   }
 }
 
+@keyframes fill {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  :root {
+    --canvas: Canvas;
+    --raised: Canvas;
+    --field: Canvas;
+    --field-active: Canvas;
+    --ink: CanvasText;
+    --soft: CanvasText;
+    --dim: CanvasText;
+    --line: GrayText;
+    --dot: GrayText;
+  }
+
+  dialog,
+  :is(button, input).rounded-full {
+    border: 1px solid CanvasText;
+  }
+
+  .flowing-bar,
+  .waiting-bar,
+  .swaying-bar {
+    background: CanvasText;
+    opacity: 1;
+    animation: none;
+  }
+
+  .turning-line {
+    background: Highlight;
+  }
+
+  label:hover {
+    background: Canvas;
+  }
+
+  label:not(:has(:checked)) svg {
+    visibility: hidden;
+  }
+
+  label span:has(> svg) {
+    border: 1px solid;
+  }
+
+  label:has(:checked):not(.absolute),
+  [aria-selected='true'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    box-shadow: 0 0 0 0.2rem Highlight;
+
+    * {
+      background: none;
+      color: HighlightText;
+    }
+  }
+
+  .volume-slider {
+    --accent: Canvas;
+    --accent-deep: Highlight;
+    forced-color-adjust: none;
   }
 }

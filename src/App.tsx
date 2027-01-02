@@ -1,10 +1,11 @@
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPlayer } from './audio/player'
 import { createPreviewCache, type LoadAudio } from './audio/previewCache'
 import {
   currentRound,
   finishedRounds,
   isOver,
+  nextRoundIndex,
   startGame,
   totalPoints,
   updateGame,
@@ -12,18 +13,26 @@ import {
   type GameAction,
 } from './game/game'
 import type { Song } from './game/song'
-import { GameScreen } from './screens/GameScreen'
+import { GameScreen, type LeavingTo } from './screens/GameScreen'
 import { ResultScreen } from './screens/ResultScreen'
 import { StartScreen, type StartProblem } from './screens/StartScreen'
-import { isFiltering } from './songs/artistFilter'
+import { useGameHistory } from './screens/useGameHistory'
+import { isFiltering, type ArtistFilter } from './songs/artistFilter'
 import { MODES, type Mode } from './songs/catalogues'
 import { addHeardSong } from './songs/heardSongs'
 import { prepareGame, type GameRequest, type PreparedGame } from './songs/prepareGame'
 import { NoMatchingSongsError } from './songs/prepareSongs'
-import type { Preview } from './songs/previews'
 import { createUpcomingGame } from './songs/upcomingGame'
 import { DEFAULT_GAME_OPTIONS, isGameOptions, type GameOptions } from './storage/gameOptions'
-import { isHeardSongs, isHighScores, NO_HEARD_SONGS, NO_HIGH_SCORES } from './storage/progress'
+import {
+  isHeardSongs,
+  isHighScores,
+  NO_HEARD_SONGS,
+  NO_HIGH_SCORES,
+  type HeardSongs,
+  type HighScores,
+} from './storage/progress'
+import { saveSession, type Session } from './storage/savedSession'
 import { defaultSettings, isSettings, type Settings } from './storage/settings'
 import { useStoredState } from './storage/useStoredState'
 import { FULL_VOLUME, isVolume } from './storage/volume'
@@ -35,16 +44,11 @@ const PREPARE_DELAY_MS = 300
 const PREPARE_OTHER_MODE_DELAY_MS = 1500
 const SONGS_IN_RESERVE = 2
 
-type Session = {
-  id: number
-  game: Game
-  request: GameRequest
-  catalogue: Song[]
-  previews: Map<number, Preview>
-  previousHighScore: number
+type AppProps = {
+  savedSession?: Session
 }
 
-export function App() {
+export function App({ savedSession }: AppProps) {
   const [player] = useState(createPlayer)
   const [loadAudio] = useState(() => createPreviewCache(player.load))
   const [upcomingGames] = useState(() => {
@@ -74,11 +78,27 @@ export function App() {
     isGameOptions,
   )
   const [volume, setVolume] = useStoredState('songly.volume', FULL_VOLUME, isVolume)
-  const [session, setSession] = useState<Session>()
+  const [hasSeenHints, setHasSeenHints] = useStoredState(
+    'songly.hasSeenHints',
+    hasPlayedBefore(highScores, heardSongs),
+    (value) => typeof value === 'boolean',
+  )
+  const [session, setSession] = useState(savedSession)
+  const [leavingTo, setLeavingTo] = useState<LeavingTo>()
   const [isLoading, setIsLoading] = useState(false)
-  const [isLoadingMore, setIsLoadingMore] = useState(false)
   const [problem, setProblem] = useState<StartProblem>()
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
+  const [isChoosingArtists, setIsChoosingArtists] = useState(false)
+  const [isReturning, setIsReturning] = useState(false)
+  const [previousBest, setPreviousBest] = useState<{ mode: Mode; score: number }>()
+  const latestStart = useRef(0)
+  const { leaveGameEntry, returnToGameEntry } = useGameHistory(session !== undefined, {
+    onBack: () =>
+      session && ['finished', 'lost'].includes(session.game.status)
+        ? openMenu()
+        : setLeavingTo('menu'),
+    onForward: () => setLeavingTo(undefined),
+  })
   const { theme, language, mode, uniqueArtists } = settings
   const requests = useMemo(() => {
     const requestFor = (requestedMode: Mode): GameRequest => ({
@@ -92,8 +112,9 @@ export function App() {
 
     return { global: requestFor('global'), lithuanian: requestFor('lithuanian') }
   }, [gameOptions, uniqueArtists, heardSongs])
+  const text = TEXTS[language]
   const isOnMenu = !session
-  const canPrepare = !isLoading && (!session || isOver(session.game))
+  const canPrepare = !isLoading && !isChoosingArtists && (!session || isOver(session.game))
   const difficulty = session ? currentRound(session.game).song.difficulty : 'easy'
 
   useLayoutEffect(() => {
@@ -102,6 +123,38 @@ export function App() {
   }, [theme, language])
 
   useEffect(() => player.setVolume(volume), [player, volume])
+
+  useEffect(() => {
+    if (session) {
+      saveSession(session)
+    }
+  }, [session])
+
+  const loadMissingSongs = useEffectEvent(async () => {
+    if (!session || session.moreSongs || !needsMoreSongs(session.game)) {
+      return
+    }
+
+    const { id, game, request } = session
+    const update = (changes: (current: Session) => Partial<Session>) =>
+      setSession((current) => (current?.id === id ? { ...current, ...changes(current) } : current))
+
+    update(() => ({ moreSongs: 'loading' }))
+
+    try {
+      const more = await prepareGame(
+        { ...request, heardIds: heardSongs[request.mode] },
+        game.rounds.map(({ song }) => song),
+      )
+
+      update((current) => (current.moreSongs ? addSongs(current, more) : current))
+    } catch {
+      console.warn('Could not load more songs')
+      update(() => ({ moreSongs: 'failed' }))
+    }
+  })
+
+  useEffect(() => void loadMissingSongs(), [session])
 
   useEffect(() => {
     addEventListener('click', player.wake)
@@ -133,22 +186,25 @@ export function App() {
   }, [canPrepare, isOnMenu, mode, requests, upcomingGames])
 
   function changeSettings(changes: Partial<Settings>) {
-    setSettings({ ...settings, ...changes })
+    setSettings((current) => ({ ...current, ...changes }))
   }
 
   function changeGameOptions(changes: Partial<GameOptions>) {
-    setGameOptions({ ...gameOptions, ...changes })
+    setGameOptions((current) => ({ ...current, ...changes }))
+    setProblem(undefined)
   }
 
   function rememberSong(song: Song, songMode: Mode, catalogue: Song[]) {
-    setHeardSongs({
-      ...heardSongs,
-      [songMode]: addHeardSong(heardSongs[songMode], song, catalogue),
-    })
+    setHeardSongs((current) => ({
+      ...current,
+      [songMode]: addHeardSong(current[songMode], song, catalogue),
+    }))
   }
 
   async function startNewGame(chosenMode: Mode) {
     const request = requests[chosenMode]
+    const start = ++latestStart.current
+    const isWanted = () => start === latestStart.current
 
     changeSettings({ mode: chosenMode })
     setIsLoading(true)
@@ -156,10 +212,22 @@ export function App() {
 
     try {
       const { catalogue, songs, previews } = await upcomingGames[chosenMode].take(request)
+
+      if (!isWanted()) {
+        return
+      }
+
       const { suddenDeath } = settings
       const game = startGame(songs, { suddenDeath, isEndless: request.isEndless })
 
+      // Saved before the first song counts as heard, which would mark this player as a returning one.
+      setHasSeenHints((hasSeen) => hasSeen)
       rememberSong(currentRound(game).song, chosenMode, catalogue)
+
+      if (!session) {
+        setPreviousBest(undefined)
+      }
+
       glide(() =>
         setSession({
           id: Date.now(),
@@ -171,60 +239,78 @@ export function App() {
         }),
       )
     } catch (error) {
-      setProblem(error instanceof NoMatchingSongsError ? 'noSongs' : 'offline')
+      if (isWanted()) {
+        setProblem(error instanceof NoMatchingSongsError ? 'noSongs' : 'offline')
+      }
+    } finally {
+      if (isWanted()) {
+        setIsLoading(false)
+      }
+    }
+  }
+
+  function openMenu() {
+    latestStart.current++
+    saveSession(undefined)
+    leaveGameEntry()
+    glide(() => {
       setSession(undefined)
-    } finally {
+      setIsReturning(true)
       setIsLoading(false)
-    }
+      setProblem(undefined)
+      setLeavingTo(undefined)
+    })
   }
 
-  async function loadMoreSongs({ id, game, request: previousRequest }: Session) {
-    setIsLoadingMore(true)
-
-    try {
-      const more = await prepareGame(
-        { ...previousRequest, heardIds: heardSongs[previousRequest.mode] },
-        game.rounds.map(({ song }) => song),
-      )
-
-      setSession((current) => (current?.id === id ? addSongs(current, more) : current))
-    } catch {
-      console.warn('Could not load more songs')
-    } finally {
-      setIsLoadingMore(false)
-    }
+  function stay() {
+    setLeavingTo(undefined)
+    returnToGameEntry()
   }
 
-  function act(activeSession: Session, action: GameAction) {
-    const { game: previousGame, request: activeRequest, catalogue } = activeSession
+  function act({ game: previousGame, request, catalogue }: Session, action: GameAction) {
     const game = updateGame(previousGame, action)
 
-    setSession((current) => current && { ...current, game: updateGame(current.game, action) })
+    setSession(
+      (current) =>
+        current && {
+          ...current,
+          game: updateGame(current.game, action),
+          moreSongs: isRetrying(current, action) ? undefined : current.moreSongs,
+        },
+    )
 
     if (game.status === 'playing' && game.roundIndex !== previousGame.roundIndex) {
-      rememberSong(currentRound(game).song, activeRequest.mode, catalogue)
+      rememberSong(currentRound(game).song, request.mode, catalogue)
     }
 
-    if (needsMoreSongs(game) && !isLoadingMore) {
-      void loadMoreSongs({ ...activeSession, game })
+    if (game.status === 'finished') {
+      finish(request, totalPoints(game))
     }
+  }
 
-    if (
-      game.status === 'finished' &&
-      isRanked(activeRequest) &&
-      totalPoints(game) > highScores[activeRequest.mode]
-    ) {
-      setHighScores({ ...highScores, [activeRequest.mode]: totalPoints(game) })
+  function finish(request: GameRequest, score: number) {
+    const { mode: playedMode } = request
+    const previousHighScore = highScores[playedMode]
+
+    setLeavingTo(undefined)
+    setSession((current) => current && { ...current, previousHighScore })
+
+    if (isRanked(request) && score > previousHighScore) {
+      setPreviousBest((best) => best ?? { mode: playedMode, score: previousHighScore })
+      setHighScores((current) => ({
+        ...current,
+        [playedMode]: Math.max(current[playedMode], score),
+      }))
     }
   }
 
   function showScreen() {
     const headerControls = {
       volume,
-      onChangeVolume: setVolume,
+      onChangeVolume: (newVolume: number) => setVolume(() => newVolume),
       onOpenSettings: () => setIsSettingsOpen(true),
     }
-    const openMenu = () => glide(() => setSession(undefined))
+    const problemText = problem && (problem === 'noSongs' ? text.noMatchingSongs : text.songsFailed)
 
     if (!session) {
       return (
@@ -237,6 +323,9 @@ export function App() {
           gameOptions={gameOptions}
           onChangeGameOptions={changeGameOptions}
           onChangeSettings={changeSettings}
+          isReturning={isReturning}
+          previousBest={previousBest}
+          onChoosingArtists={setIsChoosingArtists}
           onStart={(chosenMode) => void startNewGame(chosenMode)}
         />
       )
@@ -250,6 +339,7 @@ export function App() {
           game={session.game}
           previousHighScore={session.previousHighScore}
           isRanked={isRanked(session.request)}
+          notice={problemText}
           onNewGame={() => void startNewGame(session.request.mode)}
           onOpenMenu={openMenu}
         />
@@ -266,17 +356,24 @@ export function App() {
         previews={session.previews}
         player={player}
         loadAudio={loadAudio}
-        isLoadingMore={isLoadingMore}
+        isLoadingMore={session.moreSongs === 'loading'}
+        notice={problemText ?? (isOutOfSongs(session) ? text.moreSongsFailed : undefined)}
+        showHints={!hasSeenHints}
+        canHintArtist={!isOneArtist(session.request.artists)}
+        leavingTo={leavingTo}
+        onHintsSeen={() => setHasSeenHints(() => true)}
         increment={settings.increment}
         onAction={(action) => act(session, action)}
         onNewGame={() => void startNewGame(session.request.mode)}
+        onLeave={setLeavingTo}
+        onStay={stay}
         onQuit={openMenu}
       />
     )
   }
 
   return (
-    <TextContext value={TEXTS[language]}>
+    <TextContext value={text}>
       <div data-accent={difficulty} className="flex min-h-dvh flex-col">
         {showScreen()}
         {isSettingsOpen && (
@@ -295,6 +392,18 @@ function isRanked({ isEndless, artists }: GameRequest): boolean {
   return !isEndless && !isFiltering(artists)
 }
 
+function isOneArtist({ rule, names }: ArtistFilter): boolean {
+  return rule === 'only' && names.length === 1
+}
+
+function hasPlayedBefore(highScores: HighScores, heardSongs: HeardSongs): boolean {
+  return MODES.some((mode) => highScores[mode] > 0 || heardSongs[mode].length > 0)
+}
+
+function isOutOfSongs({ game, moreSongs }: Session): boolean {
+  return moreSongs === 'failed' && nextRoundIndex(game) === undefined
+}
+
 function needsMoreSongs(game: Game): boolean {
   return (
     game.isEndless &&
@@ -303,9 +412,18 @@ function needsMoreSongs(game: Game): boolean {
   )
 }
 
+function isRetrying({ moreSongs }: Session, { type }: GameAction): boolean {
+  return moreSongs === 'failed' && type === 'continue'
+}
+
 function addSongs(session: Session, { songs, previews }: PreparedGame): Session {
+  if (isOver(session.game)) {
+    return { ...session, moreSongs: undefined }
+  }
+
   return {
     ...session,
+    moreSongs: undefined,
     game: updateGame(session.game, { type: 'extend', songs }),
     previews: new Map([...session.previews, ...previews]),
   }
