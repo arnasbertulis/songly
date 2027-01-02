@@ -15,6 +15,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "readme:images": "node scripts/readme/build.ts",
     "songs:global": "node scripts/catalogue/buildGlobal.ts",
     "songs:lithuanian": "node scripts/catalogue/buildLithuanian.ts"
   },
