@@ -1,6 +1,6 @@
 import { pointsForCorrectGuess } from '../../src/game/scoring.ts'
 import { awayBetween, flash, loop, visit, type Moment } from './animation.ts'
-import { bar, COLORS, picture, text } from './drawing.ts'
+import { bar, COLORS, picture, text, type Motion } from './drawing.ts'
 
 const WIDTH = 1280
 const HEIGHT = 640
@@ -16,6 +16,7 @@ const BAR_GAP = (RIGHT - LEFT - BAR_WIDTH) / 16
 const BAR_HEIGHTS = [
   266, 148, 316, 360, 188, 226, 108, 284, 338, 162, 256, 86, 208, 350, 298, 130, 176,
 ]
+const TALLEST_BOUNCING_BAR = 370
 const TALLEST_DANCING_BAR = 400
 const RAINBOW = ['#f8e287', '#fcc391', '#f59a9d', '#f8b4d6', '#c4adff', '#8edcf2', '#a9e2bb']
 
@@ -29,7 +30,7 @@ const TYPING = 6.4
 const SUGGESTION = 7.5
 const GUESS = 8.3
 const SONG_ENDS = 11.6
-const YOUR_TURN = 11.9
+const YOUR_TURN = 11.75
 const START_AGAIN = 13.45
 
 const SONG = { title: 'Paper Moons', artist: 'The Night Buses', typed: 'paper mo' }
@@ -42,7 +43,7 @@ const points = UNLOCKED_SECONDS.map((seconds) =>
 )
 const finalPoints = points.at(-1) ?? ''
 
-export function drawTrailer(): string {
+export function drawTrailer(motion: Motion): string {
   const scenes = [waveform(), firstWords(), price(), search(), answer(), lastWords()]
 
   return picture({
@@ -50,7 +51,8 @@ export function drawTrailer(): string {
     height: HEIGHT,
     title:
       'Songly. You get this bit: the first bar of a song. More costs points. Guess the song to hear the rest.',
-    styles: scenes.map(({ styles }) => styles.join('\n')),
+    animations: scenes.flatMap(({ styles }) => styles),
+    motion,
     body: `<clipPath id="card"><rect width="${WIDTH}" height="${HEIGHT}" rx="28"/></clipPath>
 <g clip-path="url(#card)">
 <rect width="${WIDTH}" height="${HEIGHT}" fill="${COLORS.canvas}"/>
@@ -93,7 +95,7 @@ function drawBar(height: number, index: number): Scene {
 
   const movement: Moment[] = [
     [0, 'transform:none'],
-    ...(bounceAt === undefined ? [] : bounce(bounceAt)),
+    ...(bounceAt === undefined ? [] : bounce(bounceAt, height)),
     [sweep - 0.01, 'transform:none'],
     ...dance(height, index, sweep, fade),
     [fade + 0.4, 'transform:none'],
@@ -122,11 +124,13 @@ function drawBar(height: number, index: number): Scene {
   return { styles, body: `<g id="bar${index}" class="centred">${layers.join('')}</g>` }
 }
 
-function bounce(at: number): Moment[] {
+function bounce(at: number, height: number): Moment[] {
+  const stretch = Math.min(1.2, TALLEST_BOUNCING_BAR / height).toFixed(2)
+
   return [
     [at, 'transform:none'],
     [at + 0.1, 'transform:scaleY(0.7)'],
-    [at + 0.24, 'transform:scaleY(1.2)'],
+    [at + 0.24, `transform:scaleY(${stretch})`],
     [at + 0.38, 'transform:scaleY(0.94)'],
     [at + 0.5, 'transform:none'],
   ]
@@ -189,8 +193,8 @@ function price(): Scene {
 
   return {
     styles: [
-      loop('costs', DURATION, visit({ from: PRICE + 0.1, until: SEARCH - 0.1 })),
-      loop('points', DURATION, visit({ from: PRICE + 0.2, until: GUESS })),
+      loop('costs', DURATION, visit({ from: PRICE - 0.05, until: SEARCH - 0.1 })),
+      loop('points', DURATION, visit({ from: PRICE, until: GUESS })),
       loop(
         'roll',
         DURATION,

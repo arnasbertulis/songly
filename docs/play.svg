@@ -8,7 +8,6 @@ text{font-family:Gabarito,ui-rounded,system-ui,sans-serif;font-weight:600}
 #beat0{animation:beat0 2.4s ease-in-out infinite both}@keyframes beat0{0%{transform:none}0%{transform:none}8.33%{transform:scaleY(0.5)}18.75%{transform:scaleY(1.25)}29.17%{transform:scaleY(0.8)}39.58%{transform:none}100%{transform:none}}
 #beat1{animation:beat1 2.4s ease-in-out infinite both}@keyframes beat1{0%{transform:none}6.25%{transform:none}14.58%{transform:scaleY(0.5)}25%{transform:scaleY(1.25)}35.42%{transform:scaleY(0.8)}45.83%{transform:none}100%{transform:none}}
 #beat2{animation:beat2 2.4s ease-in-out infinite both}@keyframes beat2{0%{transform:none}12.5%{transform:none}20.83%{transform:scaleY(0.5)}31.25%{transform:scaleY(1.25)}41.67%{transform:scaleY(0.8)}52.08%{transform:none}100%{transform:none}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <rect width="300" height="80" rx="40" fill="#f8e287"/>
 <rect x="44" y="31" width="7" height="18" rx="3.5" id="beat0" class="centred" fill="#2a2d3e"/><rect x="57" y="23" width="7" height="34" rx="3.5" id="beat1" class="centred" fill="#2a2d3e"/><rect x="70" y="28" width="7" height="24" rx="3.5" id="beat2" class="centred" fill="#2a2d3e"/>

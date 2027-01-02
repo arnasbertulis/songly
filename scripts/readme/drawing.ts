@@ -14,16 +14,19 @@ export const COLORS = {
   onYellow: '#2a2d3e',
 }
 
+export type Motion = 'moving' | 'still'
+
 type Picture = {
   width: number
   height: number
   title: string
-  styles: string[]
+  animations: string[]
+  motion: Motion
   body: string
 }
 
 /** GitHub shows images without access to other files, so the font is part of the picture. */
-export function picture({ width, height, title, styles, body }: Picture): string {
+export function picture({ width, height, title, animations, motion, body }: Picture): string {
   const font = readFileSync(FONT_FILE).toString('base64')
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img">
@@ -33,8 +36,7 @@ export function picture({ width, height, title, styles, body }: Picture): string
 text{font-family:Gabarito,ui-rounded,system-ui,sans-serif;font-weight:600}
 .later{opacity:0}
 .centred{transform-box:fill-box;transform-origin:center}
-${styles.join('\n')}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+${motion === 'moving' ? animations.join('\n') : ''}
 </style>
 ${body}
 </svg>

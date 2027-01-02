@@ -1,5 +1,5 @@
 import { loop, type Moment } from './animation.ts'
-import { bar, COLORS, picture, text } from './drawing.ts'
+import { bar, COLORS, picture, text, type Motion } from './drawing.ts'
 
 const DURATION = 2.4
 const BARS = [
@@ -8,7 +8,7 @@ const BARS = [
   { height: 24, delay: 0.3 },
 ]
 
-export function drawPlayButton(): string {
+export function drawPlayButton(motion: Motion): string {
   const bounce = (delay: number): Moment[] => [
     [0, 'transform:none'],
     [delay, 'transform:none'],
@@ -22,7 +22,8 @@ export function drawPlayButton(): string {
     width: 300,
     height: 80,
     title: 'Play Songly',
-    styles: BARS.map(({ delay }, index) =>
+    motion,
+    animations: BARS.map(({ delay }, index) =>
       loop(`beat${index}`, DURATION, bounce(delay), 'ease-in-out'),
     ),
     body: `<rect width="300" height="80" rx="40" fill="${COLORS.yellow}"/>

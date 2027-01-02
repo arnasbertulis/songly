@@ -4,13 +4,19 @@ Hear a split second of a song and guess what it is. The less you need to hear, t
 
 <p align="center">
   <a href="https://songly.arnasbertulis.com">
-    <img src="docs/trailer.svg" width="100%" alt="You get the first bar of a song. Hearing more costs points. Guess the song, and the rest of it plays." />
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="docs/trailer-still.svg" />
+      <img src="docs/trailer.svg" width="100%" alt="You get the first bar of a song. Hearing more costs points. Guess the song, and the rest of it plays." />
+    </picture>
   </a>
 </p>
 
 <p align="center">
   <a href="https://songly.arnasbertulis.com">
-    <img src="docs/play.svg" height="64" alt="Play Songly" />
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="docs/play-still.svg" />
+      <img src="docs/play.svg" height="64" alt="Play Songly" />
+    </picture>
   </a>
 </p>
 
