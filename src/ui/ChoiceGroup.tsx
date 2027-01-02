@@ -29,7 +29,7 @@ export function ChoiceGroup<Value extends string | number>({
           <label
             key={option}
             data-label={describe(option)}
-            className="room-for-bold cursor-pointer rounded-full px-3 py-1 text-center whitespace-nowrap text-soft transition-colors select-none hover:text-ink has-checked:bg-accent has-checked:font-medium has-checked:text-on-accent has-focus-visible:outline-3 has-focus-visible:outline-ink"
+            className="room-for-bold relative cursor-pointer rounded-full px-3 py-1 text-center whitespace-nowrap text-soft transition-colors select-none hover:text-ink has-checked:bg-accent has-checked:font-medium has-checked:text-on-accent has-focus-visible:outline-3 has-focus-visible:outline-ink"
           >
             <input
               type="radio"

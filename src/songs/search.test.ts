@@ -11,6 +11,9 @@ const songs = makeSearchable([
   song(2, 'Starboy', 'The Weeknd'),
   song(3, 'Šokam lėtai', 'Jessica Shy'),
   song(4, "Don't Stop Me Now", 'Queen'),
+  song(5, 'Lucid Dreams', 'Juice WRLD'),
+  song(6, 'Dreams and Nightmares', 'Meek Mill'),
+  song(7, 'Dreams (feat. Lola)', 'Fleetwood Mac'),
 ])
 
 function search(query: string) {
@@ -23,6 +26,12 @@ test('lists every song by an artist, most popular first', () => {
 
 test('combines words from the title and the artist', () => {
   expect(search('week star')).toEqual([2])
+})
+
+test('lists exact titles first, then titles that start with the search', () => {
+  expect(search('dreams')).toEqual([7, 6, 5])
+  expect(search('Dreams!')).toEqual([7, 6, 5])
+  expect(search('dreams fleetwood')).toEqual([7])
 })
 
 test('ignores accents and apostrophes', () => {

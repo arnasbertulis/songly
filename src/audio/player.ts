@@ -1,3 +1,6 @@
+import { skipSilence } from './silence'
+
+const DOWNLOAD_TIME_LIMIT_MS = 30_000
 const FADE_SECONDS = 0.004
 const START_DELAY_SECONDS = 0.03
 const DEVICE_WAKE_SECONDS = 0.4
@@ -60,19 +63,21 @@ export function createPlayer(): Player {
   }
 
   async function load(url: string): Promise<AudioBuffer> {
-    const response = await fetch(url)
+    const response = await fetch(url, { signal: AbortSignal.timeout(DOWNLOAD_TIME_LIMIT_MS) })
 
     if (!response.ok) {
       throw new Error(`The preview answered with status ${response.status}`)
     }
 
-    return openContext().decodeAudioData(await response.arrayBuffer())
+    return skipSilence(await openContext().decodeAudioData(await response.arrayBuffer()))
   }
 
-  function play(audio: AudioBuffer, from: number, to: number, onEnd: () => void) {
+  function play(audio: AudioBuffer, start: number, end: number, onEnd: () => void) {
     stop()
     wake()
 
+    const to = Math.min(end, audio.duration)
+    const from = Math.min(start, to)
     const { currentTime } = openContext()
     const source = new AudioBufferSourceNode(openContext(), { buffer: audio })
     const fade = new GainNode(openContext(), { gain: 0 })

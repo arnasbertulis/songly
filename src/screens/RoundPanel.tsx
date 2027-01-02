@@ -5,20 +5,24 @@ import { usePreviewAudio } from '../audio/usePreviewAudio'
 import { measureWaveform } from '../audio/waveform'
 import type { GameAction, GameStatus, Round } from '../game/game'
 import {
+  FIRST_UNLOCK_SECONDS,
   PREVIEW_SECONDS,
-  WRONG_GUESS_PENALTY,
   pointsForCorrectGuess,
   roundToHundredth,
 } from '../game/scoring'
 import type { Song } from '../game/song'
+import { normalise } from '../songs/normalise'
+import { isPerformedBy } from '../songs/performers'
 import type { Preview } from '../songs/previews'
 import type { SearchableSong } from '../songs/search'
 import { useText } from '../text/text'
-import { Button } from '../ui/Button'
 import { LeaveDialog } from '../ui/LeaveDialog'
 import { SearchBox } from '../ui/SearchBox'
+import { usePressPause } from '../ui/usePressPause'
 import { Waveform } from '../ui/Waveform'
 import { AnswerCard } from './AnswerCard'
+import { RoundButtons } from './RoundButtons'
+import { RoundMessages } from './RoundMessages'
 import { useGameKeys } from './useGameKeys'
 
 const BARS_ON_PHONES = 60
@@ -41,9 +45,13 @@ type RoundPanelProps = {
   onAction: (action: GameAction) => void
   onNewGame: () => void
   onQuit: () => void
+  notice?: string
+  showHints?: boolean
+  onHintsSeen?: () => void
+  canHintArtist?: boolean
 }
 
-type WrongGuess = { title: string; isRepeated: boolean }
+type WrongGuess = { song: Song; pointsLost: number; isRepeated: boolean }
 
 export function RoundPanel({
   round,
@@ -62,6 +70,10 @@ export function RoundPanel({
   onAction,
   onNewGame,
   onQuit,
+  notice,
+  showHints = false,
+  onHintsSeen,
+  canHintArtist = true,
 }: RoundPanelProps) {
   const text = useText()
   const { preview: loaded, retry } = usePreviewAudio(loadAudio, preview.audioUrl)
@@ -73,15 +85,18 @@ export function RoundPanel({
   const [isShaking, setIsShaking] = useState(false)
   const [barCount] = useState(barsThatFit)
   const [isGivingUp, setIsGivingUp] = useState(false)
+  const [hasListened, setHasListened] = useState(round.unlockedSeconds > FIRST_UNLOCK_SECONDS)
+  const [reservesHint] = useState(showHints)
+  const { isPaused, pause } = usePressPause()
 
   const { unlockedSeconds } = round
   const markerSeconds = chosenSeconds ?? unlockedSeconds
   const isAhead = markerSeconds > unlockedSeconds
   const isBehind = markerSeconds < unlockedSeconds
-  const worth = pointsForCorrectGuess(
-    Math.max(markerSeconds, unlockedSeconds),
-    round.wrongGuessIds.length,
-  )
+  const wrongGuessCount = round.wrongGuessIds.length
+  const nextSeconds = Math.min(roundToHundredth(unlockedSeconds + increment), PREVIEW_SECONDS)
+  const worthUnlocked = pointsForCorrectGuess(unlockedSeconds, wrongGuessCount)
+  const worth = isAhead ? pointsForCorrectGuess(markerSeconds, wrongGuessCount) : worthUnlocked
   const heights = useMemo(
     () =>
       audio
@@ -98,7 +113,8 @@ export function RoundPanel({
     if (audio) {
       setChosenSeconds(undefined)
       setIsPlaying(true)
-      player.play(audio, from, to, () => setIsPlaying(false))
+      setHasListened(true)
+      player.play(audio, from < audio.duration ? from : 0, to, () => setIsPlaying(false))
     }
   }
 
@@ -111,10 +127,8 @@ export function RoundPanel({
   }
 
   function unlockMore() {
-    const newSeconds = Math.min(roundToHundredth(unlockedSeconds + increment), PREVIEW_SECONDS)
-
-    onAction({ type: 'unlock', seconds: newSeconds })
-    listen(0, newSeconds)
+    onAction({ type: 'unlock', seconds: nextSeconds })
+    listen(0, nextSeconds)
   }
 
   function stop() {
@@ -134,17 +148,30 @@ export function RoundPanel({
     if (song.id === round.song.id) {
       stop()
     } else {
-      setWrongGuess({ title: song.title, isRepeated: round.wrongGuessIds.includes(song.id) })
+      setWrongGuess({
+        song,
+        pointsLost: worthUnlocked - pointsForCorrectGuess(unlockedSeconds, wrongGuessCount + 1),
+        isRepeated: round.wrongGuessIds.includes(song.id),
+      })
       setIsShaking(true)
     }
 
+    pause()
+    finishHints()
     onAction({ type: 'guess', songId: song.id })
   }
 
   function skip() {
     setIsGivingUp(false)
     stop()
+    finishHints()
     onAction({ type: 'skip' })
+  }
+
+  function finishHints() {
+    if (showHints) {
+      onHintsSeen?.()
+    }
   }
 
   function playLabel(): string {
@@ -179,79 +206,80 @@ export function RoundPanel({
     return isEndless ? text.endGame : undefined
   }
 
-  function wrongGuessMessage({ title, isRepeated }: WrongGuess): string {
-    return isRepeated ? text.repeatedGuess(title) : text.wrongGuess(title, WRONG_GUESS_PENALTY)
+  function wrongGuessMessage({ song, pointsLost, isRepeated }: WrongGuess): string {
+    if (isRepeated) {
+      return text.repeatedGuess(song.title)
+    }
+
+    return canHintArtist && haveSamePerformer(song, round.song)
+      ? text.rightArtist(pointsLost)
+      : text.wrongGuess(song.title, pointsLost)
+  }
+
+  function hint(): string | undefined {
+    if (!showHints || isAhead) {
+      return undefined
+    }
+
+    return hasListened ? text.guessHint : text.firstPlayHint(unlockedSeconds)
   }
 
   return (
     <>
       <p
-        className={`pt-[clamp(2.5rem,20dvh-6.225rem,6.275rem)] text-center text-[4rem] leading-[0.8] font-semibold tracking-[-0.02em] tabular-nums transition-opacity max-sm:in-searching:hidden sm:text-7xl sm:leading-[0.8] ${isAhead ? 'opacity-60' : ''}`}
+        className={`pt-[clamp(2.5rem,20dvh-6.225rem,6.275rem)] text-center text-[4rem] leading-[0.8] font-semibold tracking-[-0.02em] tabular-nums transition-opacity max-sm:in-searching:hidden sm:text-7xl sm:leading-[0.8] sideways:pt-[max(0.5rem,20dvh-4rem)] sideways:text-5xl sideways:in-searching:hidden ${isAhead ? 'opacity-60' : ''}`}
       >
         <span aria-hidden>{text.number(worth)}</span>
         <span className="sr-only">
           {isAhead ? text.worthAfterPlaying(worth) : text.worthNow(worth)}
         </span>
       </p>
-      <Waveform
-        heights={heights}
-        unlockedSeconds={unlockedSeconds}
-        markerSeconds={markerSeconds}
-        isPlaying={isPlaying}
-        isLocked={!audio}
-        playPosition={player.position}
-        readSpectrum={player.readSpectrum}
-        onMoveMarker={setChosenSeconds}
-      />
-      <div
-        className={`mx-auto mt-7 w-[calc(100%-2rem)] max-w-95 text-lg max-sm:in-searching:mt-2 max-sm:in-searching:w-full ${isShaking ? 'animate-shake' : ''}`}
-        onAnimationEnd={() => setIsShaking(false)}
-      >
-        <SearchBox
-          inputRef={searchInput}
-          songs={songs}
-          wrongGuessIds={round.wrongGuessIds}
-          onGuess={guess}
+      <div className={isPaused ? 'pointer-events-none' : ''}>
+        <Waveform
+          heights={heights}
+          unlockedSeconds={unlockedSeconds}
+          markerSeconds={markerSeconds}
+          isPlaying={isPlaying}
+          isLocked={!audio}
+          playPosition={player.position}
+          readSpectrum={player.readSpectrum}
+          onMoveMarker={setChosenSeconds}
         />
       </div>
-      <div className="mx-auto mt-6 grid w-full max-w-120 grid-cols-[1fr_auto_1fr] items-center gap-3 text-lg transition-[opacity,visibility] delay-300 duration-200 in-searching:invisible in-searching:opacity-0 in-searching:delay-0 sm:gap-4">
-        <Button
-          look="word"
-          className="min-h-11 justify-self-end px-3! py-0! whitespace-nowrap tabular-nums sm:px-4!"
-          disabled={!audio || unlockedSeconds === PREVIEW_SECONDS}
-          onClick={unlockMore}
+      <div className="mx-auto w-full max-w-220 sideways:flex sideways:items-center sideways:gap-4">
+        <div
+          className={`mx-auto mt-7 w-[calc(100%-2rem)] max-w-95 text-lg max-sm:in-searching:mt-2 max-sm:in-searching:w-full max-[20rem]:w-full max-[20rem]:text-base sideways:mt-3 sideways:max-w-none sideways:flex-1 ${isShaking ? 'animate-shake' : ''}`}
+          onAnimationEnd={() => setIsShaking(false)}
         >
-          +{text.seconds(increment)}
-        </Button>
-        <Button
-          look="main"
-          className="relative h-10 w-26 px-0! py-0! after:absolute after:inset-x-0 after:-inset-y-0.5 sm:w-28"
-          aria-label={isPlaying ? text.stop : playLabel()}
-          disabled={!audio}
-          onClick={togglePlaying}
-        >
-          {isPlaying ? text.stop : text.play}
-        </Button>
-        <Button
-          look="quiet"
-          className="min-h-11 justify-self-start px-3! py-0! whitespace-nowrap sm:px-4!"
-          onClick={isSuddenDeath ? () => setIsGivingUp(true) : skip}
-        >
-          {isSuddenDeath ? text.giveUp : text.skip}
-        </Button>
+          <SearchBox
+            inputRef={searchInput}
+            songs={songs}
+            wrongGuessIds={round.wrongGuessIds}
+            onGuess={guess}
+            onDismiss={pause}
+          />
+        </div>
+        <RoundButtons
+          increment={increment}
+          unlockCost={worthUnlocked - pointsForCorrectGuess(nextSeconds, wrongGuessCount)}
+          canUnlock={audio !== undefined && unlockedSeconds < PREVIEW_SECONDS}
+          canPlay={audio !== undefined}
+          isPlaying={isPlaying}
+          isPaused={isPaused}
+          playLabel={playLabel()}
+          skipLabel={isSuddenDeath ? text.giveUp : text.skip}
+          onUnlock={unlockMore}
+          onTogglePlaying={togglePlaying}
+          onSkip={isSuddenDeath ? () => setIsGivingUp(true) : skip}
+        />
       </div>
-      <div role="status" className="mt-3 min-h-7 text-center text-lg in-searching:opacity-0">
-        {wrongGuess && wrongGuessMessage(wrongGuess)}
-        {loaded.status === 'loading' && !wrongGuess && text.loadingAudio}
-        {loaded.status === 'failed' && (
-          <>
-            {text.audioFailed}{' '}
-            <button type="button" className="font-medium underline" onClick={retry}>
-              {text.tryAgain}
-            </button>
-          </>
-        )}
-      </div>
+      <RoundMessages
+        wrongGuess={wrongGuess && wrongGuessMessage(wrongGuess)}
+        hint={hint()}
+        reservesHint={reservesHint}
+        audioStatus={loaded.status}
+        onRetry={retry}
+      />
       {isGivingUp && (
         <LeaveDialog
           title={text.giveUpQuestion}
@@ -266,7 +294,8 @@ export function RoundPanel({
           round={round}
           isLost={status === 'lost'}
           total={total}
-          isLoading={isLoading || (isLastRound && isLoadingMore)}
+          isLoading={isLoading || (status !== 'lost' && isLastRound && isLoadingMore)}
+          notice={notice}
           audio={audio}
           player={player}
           storeUrl={preview.storeUrl}
@@ -278,6 +307,10 @@ export function RoundPanel({
       )}
     </>
   )
+}
+
+function haveSamePerformer(guess: Song, answer: Song): boolean {
+  return isPerformedBy(guess, new Set(answer.performers.map(normalise)))
 }
 
 function barsThatFit(): number {

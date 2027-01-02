@@ -39,6 +39,10 @@ export function isPerformedBy({ performers }: Song, artistKeys: ReadonlySet<stri
   return performers.some((name) => artistKeys.has(normalise(name)))
 }
 
+export function withoutFeaturedArtists(title: string): string {
+  return title.replace(FEATURED, '')
+}
+
 function findKnownArtists(credits: string[]): Set<string> {
   const pairings = new Map<string, number>()
   const soloArtists = new Set(

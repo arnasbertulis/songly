@@ -1,4 +1,12 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type Ref } from 'react'
+import {
+  useEffect,
+  useEffectEvent,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type Ref,
+} from 'react'
 import type { Song } from '../game/song'
 import { searchSongs, type SearchableSong } from '../songs/search'
 import { useText } from '../text/text'
@@ -11,9 +19,10 @@ type SearchBoxProps = {
   songs: SearchableSong[]
   wrongGuessIds: number[]
   onGuess: (song: Song) => void
+  onDismiss?: () => void
 }
 
-export function SearchBox({ inputRef, songs, wrongGuessIds, onGuess }: SearchBoxProps) {
+export function SearchBox({ inputRef, songs, wrongGuessIds, onGuess, onDismiss }: SearchBoxProps) {
   const text = useText()
   const listId = useId()
   const [query, setQuery] = useState('')
@@ -22,24 +31,32 @@ export function SearchBox({ inputRef, songs, wrongGuessIds, onGuess }: SearchBox
   const container = useRef<HTMLDivElement>(null)
   const results = searchSongs(songs, query).slice(0, MAX_RESULTS)
   const isOpen = query.trim() !== '' && !isDismissed
+  const hasResults = results.length > 0
   const optionId = (index: number) => `${listId}-${index}`
+
+  const dismissOutside = useEffectEvent(({ target }: PointerEvent) => {
+    if (target instanceof Node && !container.current?.contains(target)) {
+      setIsDismissed(true)
+      leaveInput()
+      onDismiss?.()
+    }
+  })
 
   useEffect(() => {
     if (!isOpen) {
       return
     }
 
-    function dismissOutside({ target }: PointerEvent) {
-      if (target instanceof Node && !container.current?.contains(target)) {
-        setIsDismissed(true)
-        container.current?.querySelector('input')?.blur()
-      }
-    }
+    const onPointerDown = (event: PointerEvent) => dismissOutside(event)
 
-    addEventListener('pointerdown', dismissOutside)
+    addEventListener('pointerdown', onPointerDown)
 
-    return () => removeEventListener('pointerdown', dismissOutside)
+    return () => removeEventListener('pointerdown', onPointerDown)
   }, [isOpen])
+
+  function leaveInput() {
+    container.current?.querySelector('input')?.blur()
+  }
 
   function search(newQuery: string) {
     setQuery(newQuery)
@@ -51,6 +68,10 @@ export function SearchBox({ inputRef, songs, wrongGuessIds, onGuess }: SearchBox
     if (song) {
       search('')
       onGuess(song)
+
+      if (hasTouchKeyboard()) {
+        leaveInput()
+      }
     }
   }
 
@@ -85,10 +106,10 @@ export function SearchBox({ inputRef, songs, wrongGuessIds, onGuess }: SearchBox
         type="text"
         role="combobox"
         aria-label={text.search}
-        aria-expanded={isOpen}
+        aria-expanded={isOpen && hasResults}
         aria-controls={listId}
         aria-autocomplete="list"
-        aria-activedescendant={isOpen && results.length > 0 ? optionId(activeIndex) : undefined}
+        aria-activedescendant={isOpen && hasResults ? optionId(activeIndex) : undefined}
         autoComplete="off"
         autoCorrect="off"
         spellCheck={false}
@@ -98,14 +119,15 @@ export function SearchBox({ inputRef, songs, wrongGuessIds, onGuess }: SearchBox
         onFocus={() => setIsDismissed(false)}
         onClick={() => setIsDismissed(false)}
         onKeyDown={handleKey}
-        className="h-11 w-full rounded-full bg-field px-5 text-center caret-accent-deep outline-none transition-colors placeholder:text-soft hover:bg-field-active focus:bg-field-active"
+        className="h-11 w-full rounded-full bg-field px-5 text-center text-ellipsis caret-accent-deep outline-none transition-colors placeholder:text-soft hover:bg-field-active focus:bg-field-active"
       />
       {isOpen && (
         <ul
           id={listId}
           role="listbox"
+          hidden={!hasResults}
           aria-label={text.search}
-          className="thin-scrollbar absolute inset-x-2 top-full z-10 mt-1.5 max-h-60 snap-y snap-mandatory overflow-auto overscroll-contain sm:max-h-24 sm:tall:max-h-36 sm:taller:max-h-48 sm:tallest:max-h-60"
+          className="thin-scrollbar absolute inset-x-2 top-full z-10 mt-1.5 max-h-60 snap-y snap-mandatory overflow-auto overscroll-contain sm:max-h-24 sm:tall:max-h-36 sm:taller:max-h-48 sm:tallest:max-h-60 sideways:max-h-36"
         >
           {results.map((song, index) => (
             <li
@@ -134,9 +156,15 @@ export function SearchBox({ inputRef, songs, wrongGuessIds, onGuess }: SearchBox
               </div>
             </li>
           ))}
-          {results.length === 0 && <li className="py-3 text-center text-soft">{text.noResults}</li>}
         </ul>
       )}
+      <div role="status" className="absolute inset-x-2 top-full text-center text-soft">
+        {isOpen && !hasResults && <p className="pt-4.5">{text.noResults}</p>}
+      </div>
     </div>
   )
+}
+
+function hasTouchKeyboard(): boolean {
+  return matchMedia('(pointer: coarse)').matches
 }

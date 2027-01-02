@@ -32,10 +32,14 @@ export function pickEndless(
 ): Song[] {
   const { playedSongs = [], random = Math.random } = options
   const available = difficulties.filter((difficulty) => withDifficulty(songs, difficulty).length > 0)
+  const inDifficulties = songs.filter(({ difficulty }) => difficulties.includes(difficulty))
   const order = Array.from({ length: SONGS_PER_GAME }, () => shuffle(available, random)).flat()
 
   return order.slice(0, SONGS_PER_GAME).reduce<Song[]>((earlier, difficulty) => {
-    const song = pickSong(withDifficulty(songs, difficulty), [...playedSongs, ...earlier], options)
+    const played = [...playedSongs, ...earlier]
+    const wanted = pickSong(withDifficulty(songs, difficulty), played, options)
+    const isRepeated = played.some(({ id }) => id === wanted?.id)
+    const song = isRepeated ? pickSong(inDifficulties, played, options) : wanted
 
     return song ? [...earlier, song] : earlier
   }, [])
@@ -53,10 +57,10 @@ function pickSong(
   earlier: Song[],
   { heardIds, uniqueArtists, random = Math.random }: PickOptions,
 ): Song | undefined {
-  const earlierIds = new Set(earlier.map(({ id }) => id))
+  const lastPlayed = new Map(earlier.map(({ id }, index) => [id, index + 1]))
   const earlierArtists = new Set(earlier.flatMap(({ performers }) => performers.map(normalise)))
   const repetition = (song: Song) =>
-    (earlierIds.has(song.id) ? 4 : 0) +
+    (lastPlayed.get(song.id) ?? 0) * 4 +
     (uniqueArtists && isPerformedBy(song, earlierArtists) ? 2 : 0) +
     (heardIds.has(song.id) ? 1 : 0)
   const repetitions = songs.map(repetition)
